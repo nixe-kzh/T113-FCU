@@ -1,0 +1,87 @@
+%% +++++++++++++++++++++++++++++++++++
+%%  RESULTS
+%% +++++++++++++++++++++++++++++++++++
+
+
+Tab.~\ref{tab:scheduling_performance} presents the statistical results of the 32 experiments. While \texttt{PREEMPT\_RT} paired with \texttt{SCHED\_OTHER} is included for completeness, its fundamental lack of real-time guarantees excludes it from further plots and discussion. The remaining real-time findings are visualized via latency distributions (Fig.~\ref{fig:rt_schedulers_boxplot}) and detailed time-series traces (Figs.~\ref{fig:sched_other_latency}-\ref{fig:sched_deadline_latency_rt}).
+
+\input{Chapters/table_results_kernels}
+
+%----------------------------------------------------------------
+\subsection{Statistical Distribution of Latency}
+%----------------------------------------------------------------
+
+Figure \ref{fig:rt_schedulers_boxplot} provides a visual comparison of scheduling latency on both kernels when under heavy system stress.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/COMPARISON_STATS_FINAL.pdf}
+    \vspace{-5mm}
+    \caption{Box plots comparing scheduling latency on the standard and \texttt{PREEMPT\_RT} kernels under heavy system stress. The red dashed line indicates the deadline for the control loop. (a) On the standard kernel, the logarithmic y-axis to visualize the outliers that surpass the deadline. Even real-time policies exhibit significant jitter. (b) On the \texttt{PREEMPT\_RT} kernel, shows the  performance of all real-time schedulers, with worst-case latencies remaining an order of magnitude below the deadline.} 
+    \label{fig:rt_schedulers_boxplot}
+\end{figure}
+
+On the standard kernel, Fig.~\ref{fig:rt_schedulers_boxplot}(a), the default \texttt{SCHED\_OTHER} scheduler exhibits very high worst-case latencies. Table~\ref{tab:scheduling_performance} shows these latencies reach over 9400\,$\mu$s, far exceeding the 4000\,$\mu$s deadline. The real-time schedulers also show significant latency spikes on the standard kernel. For \texttt{SCHED\_FIFO} with priority 99, the maximum observed latency was 1848\,$\mu$s. For \texttt{SCHED\_RR} with priority 99, the maximum was 472\,$\mu$s, and for \texttt{SCHED\_DEADLINE} R800, it was 443\,$\mu$s.
+
+On the \texttt{PREEMPT\_RT} kernel, in Fig.\ref{fig:rt_schedulers_boxplot}(b), the maximum latencies are significantly lower for all real-time policies. The data in Tab.~\ref{tab:scheduling_performance} quantifies this improvement: the maximum latency for \texttt{SCHED\_FIFO} p99 was reduced to 224\,$\mu$s; for \texttt{SCHED\_RR} p99, it was reduced to 182\,$\mu$s; and for \texttt{SCHED\_DEADLINE} R800, it was reduced to 197\,$\mu$s.
+
+%----------------------------------------------------------------
+\subsection{Iteration-by-Iteration Latency Behavior}
+%----------------------------------------------------------------
+
+To provide a detailed view of system responsiveness, Figs.~\ref{fig:sched_other_latency} through \ref{fig:sched_deadline_latency_rt} depict the latency across 10,000 control loop iterations under different configurations. The standard kernel traces exhibit frequent spikes in execution time, indicating variability and reduced predictability. In contrast, the \texttt{PREEMPT\_RT} kernel traces appear markedly more stable, maintaining a consistent baseline with only occasional small outliers, which are less pronounced in comparison. The standard kernel results are presented in Figs.~\ref{fig:sched_other_latency}-\ref{fig:sched_deadline_latency}, while the corresponding \texttt{PREEMPT\_RT} results are shown in Figs.~\ref{fig:sched_rr_latency_rt}-\ref{fig:sched_deadline_latency_rt}.
+
+\input{Chapters/experiments-graphs-nonpreempt}
+
+\input{Chapters/experiments-graphs-rt}
+
+%================================================================
+% BEGIN ADDED SUBSECTION (FROM FORMER 7.3)
+%================================================================
+\subsection{Analysis of \texttt{SCHED\_OTHER} Non-Determinism}
+\label{subsec:root-cause-results}
+
+To investigate the additional latencies with \texttt{SCHED\_OTHER}, the follow-up experiments in Section~\ref{subsec:analysis-methodology} were conducted. The first test isolated the impact of system-level services. As shown in Tab.~\ref{tab:gui-impact}, disabling the GUI reduced the worst-case latency for \texttt{SCHED\_OTHER} under stress by up to 61.4\%. Despite this improvement, the maximum latency for the high-priority task (nice -19) still reached 3635\,$\mu$s. This demonstrates that while high-level services are a significant source of interference, they do not account for all of the observed non-determinism.
+
+\begin{table}[htpb]
+\centering
+\caption{Impact of Disabling the Graphical User Interface (GUI) on \texttt{SCHED\_OTHER} Worst-Case Latency Under System Stress.}
+\label{tab:gui-impact}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}l|cc|c@{}}
+\toprule
+\textbf{Scheduler (Config)} & \textbf{Max Latency (GUI Enabled)} & \textbf{Max Latency (GUI Disabled)} & \textbf{Improvement (\%)} \\ \midrule
+\texttt{SCHED\_OTHER} (Nice -19) & 9424\,$\mu$s & \textbf{3635\,$\mu$s} & \textbf{-61.4\%} \\
+\texttt{SCHED\_OTHER} (Nice 0)   & 8626\,$\mu$s & \textbf{5993\,$\mu$s} & \textbf{-30.5\%} \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+To identify the cause of the remaining latency, we utilized \texttt{perf} to trace the exact activation sequence of the control task. Tab.~\ref{tab:trace_sequence} contrasts the timestamped sequence of events captured during a single control loop activation.
+
+\begin{table}[htpb]
+\centering
+\caption{Kernel Activation Sequence  (Trace Data). Timestamps denote $\Delta t$ from the physical interrupt arrival. The "Deferred Path" in the standard kernel introduces significant delays ($>100\,\mu$s) even before the task begins execution.}
+\label{tab:trace_sequence}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ll|ll@{}}
+\toprule
+\multicolumn{2}{c|}{\textbf{PREEMPT\_RT (Direct Path)}} & \multicolumn{2}{c}{\textbf{Standard Kernel (Deferred Path)}} \\ \midrule
+\textbf{$\Delta t$ ($\mu$s)} & \textbf{Event} & \textbf{$\Delta t$ ($\mu$s)} & \textbf{Event} \\ \midrule
+0 & \texttt{irq\_handler\_entry} & 0 & \texttt{irq\_handler\_entry} \\
+2 & \texttt{sched\_wakeup} (target: \textbf{fcs}) & 5 & \texttt{irq\_softirq\_raise} (HRTIMER) \\
+4 & \texttt{sched\_switch} ($\to$ \textbf{fcs}) & 17 & \texttt{sched\_wakeup} (target: \textbf{ktimers}) \\
+\textbf{7} & \textbf{Task Execution Begins} & 54 & \texttt{sched\_switch} ($\to$ \textbf{ktimers}) \\
+- & - & 92 & \texttt{timer\_expire} (ktimers) \\
+- & - & 93 & \texttt{sched\_wakeup} (target: \textbf{fcs}) \\
+- & - & \textbf{117} & \textbf{Task Execution Begins} \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+The traces reveal a contrast in the wake-up mechanism. The \texttt{PREEMPT\_RT} kernel allows the hardware timer interrupt to wake the user task directly, resulting in a wake-up latency of just 7\,$\mu$s. In contrast, the standard kernel employs a \textit{Deferred Path}: the interrupt offloads the timer expiry to the intermediate \texttt{ktimers} thread (softirq). In the trace shown, this indirection introduced a delay of over 100\,$\mu$s and required three additional context switches before the flight control task was scheduled.
+
+The traces also revealed a secondary effect: the computational execution time of the control algorithm itself (excluding scheduling delay) increased from $\approx 3.8\,\mu$s in the real-time kernel to $\approx 51\,\mu$s in the standard kernel. Since the code payload is identical, this $13\times$ slowdown suggests cache pollution. The intermediate execution of kernel housekeeping threads (`ktimers`, `kworker`) flushes instructions and data from the L1/L2 caches, forcing the control task to fetch data from slower main memory when it finally runs. This indicates that the standard kernel suffers not only from scheduling latency but also from induced memory hierarchy contention.
+%================================================================
+% END ADDED SUBSECTION
+%================================================================

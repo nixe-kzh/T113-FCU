@@ -1,0 +1,1052 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+\usepackage[UTF8]{ctex}
+\renewcommand{\IEEEabstractname}{摘要}
+\renewcommand{\IEEEreferencesname}{参考文献}
+\renewcommand{\IEEEfigurename}{图}
+\renewcommand{\IEEEtablename}{表}
+\usepackage{listings}% http://ctan.org/pkg/listings
+\usepackage{caption}
+\usepackage{DejaVuSans}
+\usepackage{DejaVuSansMono}
+\usepackage{amssymb}
+\usepackage{amsmath}
+
+\usepackage{subcaption}
+\usepackage{graphicx}
+
+\usepackage{alltt}
+
+\usepackage{fancyvrb}
+
+%Carlos/Lander for table
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{multirow}
+
+%\usepackage{draftwatermark}
+%\SetWatermarkText{DRAFT}
+%\SetWatermarkScale{1}
+
+
+\newenvironment{myBVerbatim}
+{\bigskip\VerbatimEnvironment
+\begin{BVerbatim}}
+{\end{BVerbatim}%
+\bigskip}
+
+\usepackage{fancyvrb}
+\usepackage{listings}
+\usepackage[scaled=.55]{beramono}    
+\fvset{baselinestretch=0.5}
+\parindent=0pt
+\parskip = 1pt
+\lstset{
+  basicstyle=\linespread{0.6}\ttfamily,%
+  fancyvrb=false,}
+  
+
+
+
+\lstset{
+  frame=top,frame=bottom,
+  basicstyle=\footnotesize\normalfont\sffamily,    % the size of the fonts that are used for the code
+  stepnumber=0.5,                           % the step between two line-numbers. If it is 1 each line will be numbered
+  numbersep=10pt,                         % how far the line-numbers are from the code
+  tabsize=2,                              % tab size in blank spaces
+  extendedchars=true,                     %
+  breaklines=true,                         % wrap long commands within a column
+  captionpos=t,                           % sets the caption-position to top
+  mathescape=true,
+  stringstyle=\color{white}\ttfamily, % Farbe der String
+  showspaces=false,           % Leerzeichen anzeigen ?
+  showtabs=false,             % Tabs anzeigen ?
+  xleftmargin=0pt,
+  framexleftmargin=0pt,
+  framexrightmargin=0pt,
+  framexbottommargin=2pt,
+  framextopmargin=2pt,
+  showstringspaces=false      % Leerzeichen in Strings anzeigen ?
+  language=Python,
+  morekeywords={For, End, do, Repeat, If, Until, or, Do, on}
+ }
+
+\DeclareCaptionFormat{listing}{\rule{\dimexpr0.9\columnwidth+17pt\relax}{0.35pt}\par\vskip1pt#1#2#3}
+\captionsetup[lstlisting]{format=listing,singlelinecheck=false, margin=0pt, font={sf},labelsep=space,labelfont=bf}
+
+\renewcommand\lstlistingname{}
+
+\newsavebox{\FVerbBox}
+\newenvironment{FVerbatim}
+ {\VerbatimEnvironment
+  \begin{center}
+  \begin{lrbox}{\FVerbBox}
+  \begin{BVerbatim}}
+ {\end{BVerbatim}
+  \end{lrbox}
+  \fbox{\usebox{\FVerbBox}}
+  \end{center}}
+  
+
+  
+  \usepackage[most]{tcolorbox}
+\tcbset{
+    frame code={}
+    center title,
+    left=0pt,
+    right=0pt,
+    top=0pt,
+    bottom=0pt,
+    colback=gray!10,
+    colframe=white,
+    width=0.45\textwidth,
+    enlarge left by=0mm,
+    boxsep=5pt,
+    arc=0pt,outer arc=0pt,
+    }
+  
+
+
+%\documentclass[a4paper, 10pt, conference]{ieeeconf}      % Use this line for a4 paper
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+\overrideIEEEmargins                                      % Needed to meet printer requirements.
+
+% See the \addtolength command later in the file to balance the column lengths
+% on the last page of the document
+
+% The following packages can be found on http:\\www.ctan.org
+%\usepackage{graphics} % for pdf, bitmapped graphics files
+%\usepackage{epsfig} % for postscript graphics files
+%\usepackage{mathptmx} % assumes new font selection scheme installed
+%\usepackage{times} % assumes new font selection scheme installed
+%\usepackage{amsmath} % assumes amsmath package installed
+%\usepackage{amssymb}  % assumes amsmath package installed
+
+\title{\LARGE \bf
+%Evaluation of the Linux Networking Stack for robotics
+%Evaluation of the Linux communications performance over Ethernet for real-time robotics applications
+%Evaluation of the Linux communications performance for real-time robotics applications
+%Performance evaluation of the Linux communication stack for real-time robotics applications
+实时 Linux 通信：面向实时机器人应用的 Linux 通信栈评估
+}
+%
+%Iñigo Muguruza
+%Alejandro Hernández
+%Risto Kojcev
+%Víctor Mayoral
+
+
+\author{\textbf{Carlos San Vicente Gutiérrez}, 
+    \textbf{Lander Usategui San Juan}, \\
+    \textbf{Irati Zamalloa Ugarte}, 
+    \textbf{Víctor Mayoral Vilches} \\
+    Erle Robotics S.L. \\
+    西班牙阿拉瓦省维多利亚-加斯泰斯 \\
+    %\texttt{victor@erlerobotics.com} \\
+%\thanks{Erle Robotics} %
+%^{2}$ % <-this % stops a space
+%\thanks{*This work was not supported by any organization}% <-this % stops a space
+%\thanks{$^{1}$ Erle Robotics}%
+%\thanks{$^{2}$ Acutronic Robotics}%
+}
+
+
+\usepackage{blindtext}
+\usepackage{graphicx}
+\usepackage{listings}% http://ctan.org/pkg/listings
+\lstset{
+  basicstyle=\ttfamily\small,
+  mathescape,
+  escapeinside=\`\`,
+}
+
+%\usepackage{todonotes}
+\usepackage{xcolor}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=blue,
+}
+
+\newtheorem{definition}{定义}
+\usepackage[normalem]{ulem}
+
+
+%%%%%%%%%%%%%%%%%%
+% COMMENT MACROS
+%%%%%%%%%%%%%%%%%%
+\newcommand\todo[1]{\textcolor{red}{#1}}
+\newcommand\victor[1]{\textcolor{gray}{#1}}
+\newcommand\carlos[1]{\textcolor{blue}{#1}}
+\newcommand\lander[1]{\textcolor{purple}{#1}}
+\newcommand\alex[1]{\textcolor{green}{#1}}
+\newcommand\irati[1]{\textcolor{magenta}{#1}}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Papers to review
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Evaluation of Linux rt-preempt for embedded industrial devices for Automation and Power Technologies - A Case Study
+% http://linuxdevices.io/ldfiles/article081/Sampath.pdf
+% Notes: 
+% Interesting to relate robotics with Linux Preemp-rt and real-time communications
+% The experiments are not very impressive, we can do a better work.
+
+
+% Towards an Open-Source Integrated Development and Real-Time Control Platform for Robots
+% https://sci-hub.hk/https://ieeexplore.ieee.org/abstract/document/4913004/
+% Notes: 
+% Robotics use case showing real-time capabilities of PREEMPT-RT (first versions) 
+% for a control-loop
+
+% Real-Time Performance Analysis in Linux-Based Robotic Systems
+% https://pdfs.semanticscholar.org/8368/bede281fb89ad1b5908e240cf79150323759.pdf
+% They measure the RT performance with PREEMPT-RT 
+% For the communications they use EtherCAT.
+% We can use it as motivations and related works.
+
+
+% Implementation and Performance Evaluation of PREEMPT-RT Based Multi-core Motion Controller for Industrial Robot
+% https://www.researchgate.net/publication/316571647_Implementation_and_Performance_Evaluation_of_PREEMPT-RT_Based_Multi-core_Motion_Controller_for_Industrial_Robot
+% https://drive.google.com/file/d/1Vn7qFH_29SeUubPCJEynnZ4y7Bd93kpP/view?usp=sharing
+% Notes:
+
+
+% Validating the Real-Time Capabilities of the ROS Communication Middleware
+% https://www.bmw-carit.de/downloads/publications/ValidatingTheRealTimeCapabilitiesOfTheROSCommunicationMiddleware.pdf
+% Note: 
+% This might be interesting for paper 3
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Low latency networking in Linux
+
+% Low-latency Ethernet device polling
+% https://lwn.net/Articles/551284/
+%
+% Busy Polling: Past, Present, Future
+% https://www.netdevconf.org/2.1/papers/BusyPollingNextGen.pdf
+
+% RDMA
+% https://lwn.net/Articles/133649/
+
+% XDP
+% 
+%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+\maketitle
+%\tableofcontents
+%\thispagestyle{empty}
+%\pagestyle{empty}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+%Linux is becoming the preferred operative solution for robotics in embedded systems. 
+%Thanks to the work of the Real-time Linux (RTL) project, Linux is becoming a real-time operative system preserving all the advantages of a general purpose operative system (GPOS). 
+
+随着机器人系统日益分布式化，不同机器人模块之间的通信对整体控制系统的可靠性起着关键作用。本文研究面向实时机器人应用的 Linux 通信栈，并以多核嵌入式设备为测试平台，评估 Linux 中基于 UDP 的通信所具有的实时性能。实验表明，在合理配置下，Linux 内核能够显著提高 UDP 通信的确定性。本文还证明，并发流量会破坏延迟的有界性，并提出将实时应用及其对应中断隔离到同一 CPU 上的解决方案。
+
+
+%Using the Linux kernel stack for real-time Ethernet communications would greatly extend the use of communications middleware such as Data Distribution Service (DDS) used in safety critical robotics applications.\\
+
+%In this work we present an evaluation of the real-time performance of the Linux Network stack comparing a vanilla Linux kernel and a real-time kernel based on PREEMPT-RT. We test different configurations under different load conditions. Finally, based on our results we conclude that it is possible to achieve communications with a proper configuration and under certain conditions.   
+
+% robotics systems tend to be more distributed, reliable communications with sensors and actuators are a fundamental part of the system. 
+\end{abstract}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{引言}
+\label{introduction}
+
+以太网通信标准因普及度高、成本较低而广泛应用于机器人系统。就实时通信而言，以太网过去虽是热门候选方案，许多制造商最终仍选择了现场总线。不过，正如先前工作 \cite{DBLP:journals/corr/abs-1804-07643} 所述，这一趋势正在发生变化。随着时间敏感网络（Time Sensitive Networking，TSN）标准的出现，以太网有望在实时机器人应用中得到更广泛的采用。目前已有多种基于以太网协议的通信技术。Profinet RT \cite{profinet}、Powerlink \cite{powerlink} 等协议使用为自身专门设计的网络栈\footnote{这些网络栈经过专门设计，以满足所需的实时能力。}；而数据分发服务（DDS）\cite{dds}、OPC-UA \cite{opcua} 和 Profinet 等协议则构建在常见的 TCP/IP、UDP/IP 与 OSI 层之上。这种方式便于与通用传输协议互操作，并能保证设备之间的高度兼容性。然而，相应的网络栈和驱动程序通常没有针对实时通信进行优化，与采用专用网络栈的其他以太网方案相比，其实时性能受到限制。\\
+% 
+%This make these protocols dependent not only on the chosen real-time capabilities of operating system but also on the capabilities of its networking stack. Using  \\ \todo{Justify here our interest in the evaluation UDP of for higher level communications that use UDP as the base of the transport layer. For example ROS 2 with DDS.}
+
+
+本文旨在测量并评估 Linux 网络子系统使用 UDP 和 IP 协议时的实时性能。UDP 被实时发布订阅协议（RTPS）等多种实时传输协议采用。我们的目标是确定在混合关键性流量场景下，哪种配置能够提供更好的隔离。为了获得实时性能，网络栈需要部署在实时操作系统（RTOS）上。Linux 标准内核本身不提供实时能力，但已有研究表明，借助实时抢占补丁 PREEMPT-RT 可以获得实时计算能力 \cite{JoC}。尽管 Linux 网络子系统并未针对最大延迟有界进行优化，本文仍希望通过 PREEMPT-RT 与适当的系统配置实现具有合理确定性的通信。\\
+
+
+
+本文其余部分安排如下：第 \ref{related_work} 节介绍相关工作，重点回顾采用 PREEMPT-RT 的 Linux 实时性能以及 Linux 在机器人实时通信中的应用；第 \ref{background} 节概述用于配置系统、优化以太网实时通信的 Linux 内核关键组件；第 \ref{setup_results} 节讨论验证所提假设时得到的实验结果；最后，第 \ref{conclusions} 节给出结论与未来工作。\\
+
+
+%PREEMPT-RT project aims to convert Linux into a real-time operating system
+%In this paper we will evaluate the real-time performance of the UDP in a Linux PREEMPT-RT kernel to establish the achievable cycle times for an embedded platform. 
+%The standard Linux kernel only meets soft real-time requirements but there are several real-time exten- sions available for Linux right now. 
+%In order to achieve a good real-time performance for communications an operating system with real-time capabilities must be used. 
+%In this paper we will use the Real-time Preemption Patch PREEMPT-RT which consist on converting Linux into a real-time operating system.\\
+
+% some kind of real-time capabilities. traffic policing and traffic shaping
+
+%Therefore, the Realtime Preemption Patch (RT-Preempt) provided by Ingo Molnar [7] is an ideal base to implement a determin- istic POWERLINK master (Managing Node) using Linux.
+
+%Operating systems based on the Linux kernel are increasingly used in embedded systems for robotics. Linux has demonstrated to be a very flexible system the preferred option because being its flexible and allows to customize the system depending on the application.
+
+%Robotic systems are gaining more and more complexity. There is a tendency to include in the robot cognition features such as autonomous navigation, arm manipulation, computer vision, etc. For such complex tasks a microcontroller usually not enough and it is required more powerful embedded devices such Single Board Computers (SBC) and sophisticated operative systems. Linux based operative systems (OS) are the preferred option in robotics because offers great advantages against other commercial solutions, is a highly customizable OS and has a great number of open-source tools: openCL \cite{opencl}, Robot Operating System (ROS) \cite{ros2design}, Gazebo \cite{gazebo}, etc.\\
+ 
+%Additionally, depending on how critical the robotic application is, a real-time operative system is required. Robotics software need to interact with the real world, which means that some critical tasks have real-time constraints. Such timing-sensitive tasks are usually designed with deadlines and if these time constraints are not met it could lead undesirable consequences. For example, for object detection the robot need to recognize the object and react within some time limits in order to avoid the obstacle. For motion control if there time constraints are not met the control can be unstable or it could lead to jerking movements.  \\ 
+
+% A common approach is to leave the most critical tasks to an embedded RTOS and leave to Linux the highest level commands.
+%Currently there are several approaches for adding real-time capabilities to Linux. The first approach is to use a dual-kernel or co-kernel scheme like Xenomai \cite{xenomai} and RTAI \cite{rtai} which deploy a microkernel running in parallel with a separate Linux kernel. One of the main drawbacks of the co-kernel approach that they require special tools and libraries. The integration of exiting libraries in these kind of systems can be cumbersome or simply not feasible. A second approach is the single-kernel or fully preemptible kernel approach which consist on converting Linux into a real-time operative system. This work started as a patch to improve the real-time capabilities of Linux and has become into the Real-Time Linux (RTL) Collaborative Project \cite{rtl} supported by the Linux Foundation. RTL is based on the Preempt-RT patch and aims to create a predictable and deterministic environment turning the Linux kernel into a viable Real-Time platform. The ultimate goal of RTL is to mainlining the Preempt-RT patch. Several work compared the Preempt-RT capabilities with other approaches and showed that it is viable solution to use in robotic systems \cite{4913004}. \cite{abb} explained some of the benefits of using a fully preemptive kernel approach for robotics. Some of these advantages are long term support, high number of supported architectures and devices, and software compatibility.  \\
+%This is important because is not about a creating a Linux based RTOS, but to provide the Linux kernel with real-time capabilities.
+
+%Another important aspect in robotics for real-time are the communications. Some years ago robots were built in a very centralized way, dummy sensors and actuators were connected to the robot controller and the whole functionality of the robot was embedded in the controller. Nowadays we have smart sensors and actuators and there might be more than one controller talking to each other. These changes the way robots were traditionally designed and built to a new paradigm where robots tend to be modular and the control is more distributed. In this kind of robots, communications are a crucial part in order to achieve a deterministic control of sensors and actuators real-time communications are required. This is why these distributed systems typically are connected trough a real-time field-bus or an Industrial Ethernet protocol.\\ 
+ 
+%With the arrival of Time Sensitive Networking (TSN) it is possible to use Ethernet for real-time communications. For the upper layers many options are still possible. Some protocols such as Profinet RT or Powerlink will use a network stack specifically designed for the protocol, which means it was designed with real-time capabilities in mind. Other protocols such as DDS, OPC-UA and also Profinet are built on top of the TCP/IP and UDP/IP layers. This make these protocols dependent on the real-time capabilities of the networking stack of the chosen OS. One of the problems is that these stacks were not designed for real-time and might not offer all the timing warranties these higher protocols require. The networking stack in Linux is optimized to offer a good trade-off for latency and throughput. Some features of the network stack as the NAPI drivers might not provide bounded latency depending of the networking stack status and the system load. However, with Preempt-RT it is possible to some extent to optimize the system for bounded networking latency setting properly the system priorities and using the standard network stack QoS mechanisms.\\ 
+ 
+
+
+% 1. Linux and robotics
+% Why Linux is the best choice for robotics?
+% Why is Robotics Converging on Embedded Linux and Where’s It Going Next? By Tully Foote
+% https://www.youtube.com/watch?v=iao1fycpK2M
+% Flexibility to customize. Freedom to customize
+% Linux allows you to customize the system according to the device requirements. For example you can create a custom minimal image for a sensor and include some libraries for image processing.
+% Community collaboration -> There are many open source tools and libraries such as OpenCV, Gazebo, ROS, Cuda, ... 
+% Lack of restrictions (licensing) on deployment
+
+% Linux is the platform where the most exciting developments in robotic software are taking place. 
+% OpenCV, Gazebo, ROS, 
+
+% In previous work we analyzed the determinism of Ethernet communications using a TSN Time Aware Shaper (TAS). The analysis was focused solely in the link layer latency, we did not discuss about any software latency. In this work we want to analyze the latency involved in networking layers of Linux. The reason to choose Linux is not arbitrary. Linux is widely used in robotic nowadays \todo{search citation, examples and introduce ROS}. \\
+
+
+% 2.1 Robotics and real-time 
+% Why robotics need real-time? Some examples.
+% Robotic systems need to be responsive. In mission critical applications, a delay of less than a millisecond in the system can cause a catastrophic failure. 
+% https://design.ros2.org/articles/realtime_background.html
+
+% When Hard Realtime Matters: Software for Complex Mechatronic Systems
+% https://pdfs.semanticscholar.org/ca02/e36ddbcb1bd6956249144a1aa8715e2e8309.pdf
+
+
+% A practical look at latency in robotics: The importance of metrics and operating systems
+% http://robohub.org/a-practical-look-at-latency-in-robotics-the-importance-of-metrics-and-operating-systems/
+
+%applications richer and more featureful, which in turn requires a sophisticated operating system such as Linux.
+
+%Robots are controlled in real-time, which means that a command gets executed within a deadline (fixed period of time).
+%Robotics software need to interact with the real world, which means that some critical tasks have real-time constraints. Such timing-sensitive tasks are usually designed with deadlines and if these time constraints are not met it could lead undesirable consequences. \todo{Put some examples: motion control, object detection,...} 
+
+
+% Cite this paragraph: \cite{Yoon2010RealTimePA}
+%One of the key requirements of mobile or humanoid robot is precise control period. It is crucial in robot design in several ways. First it guarantees response time so that robot is able to react properly from external stimulus within a specified time. For example, when a robot hits an obstacle while it walks, if a proper re-balancing of the motion is not executed in a fraction of time, it falls down to the ground. Second, it enables smooth control of each joint which is controlled by a micro controller.
+
+% As the hardware available to real-time applications—including those in the embedded space—follows Moore’s law, people implementing the applications that interact with the hardware want to make the applications richer and more featureful, which in turn requires a sophisticated operating system such as Linux.
+
+
+%This logically raises the question about a general-purpose operative system (GPOS) being suitable for robotics. A GPOS as Linux does not provide guarantees about the timing of operations and a task can suffer from arbitrarily long latency. By contrast, a real-time operative system (RTOS) is a responsive system with well defined time constraints, so you can be sure the timing requirements of your application are met.\\
+
+% Co-Kernel Approach
+% Fully Preemptible Kernel Approach
+%Depending on the application requirements there are different approaches to use Linux with robotics. A common approach is to leave the most critical tasks to an embedded RTOS and leave to Linux the highest level commands. A second approach is to use a dual-kernel scheme like Xenomai and RTAI which deploy a microkernel running in parallel with a separate Linux kernel. The problem for this kind of solution is that they require special tools and libraries. A third approach is the single-kernel approach, where  Real-Time Linux (RTL) Collaborative Project \cite{rtl} is the most relevant open-source solution. RTL is based on the Preempt-RT patch and aims to create a predictable and deterministic environment turning the Linux kernel into a viable Real-Time platform. The ultimate goal of RTL is to mainlining the Preempt-RT patch. This is important because is not about a creating a Linux based RTOS, but to provide the Linux kernel with real-time capabilities. It is widely used in robotics \cite{abb}, telecom, manufacturing, and medical industries.\\
+
+
+% 2.2 Robotics and Linux preempt-rt
+% Why to choose preempt-rt?
+%  The Real-Time Linux (RTL) Collaborative Project was founded by industry experts to advance technologies for the robotics, telecom, manufacturing, and medical industries. 
+% The aim of the RTL collaborative project is mainlining the Preempt-RT patch.
+% Discuss/name other alternatives: Xenomai, RTAI, VXworks,... 
+% Reasons: 
+% - Compability with existing libraries, tools and frameworks. No need to port code.
+% - It is supported by the Linux foundation and the aim of the preempt-rt project aim is to mainline the patch.
+%   This is important for long term support products and framework development.
+% - Is not a Linux based RTOS, it is Linux. This means that you get all the updates of new kernel versions. 
+%   In other projects the developers need to include new features in the system. 
+%   With preemp-rt you are updated with new versions. The same reason for preempt-rt and Linux was true for TSN and Ethernet where you get all the benefits of the Ethernet updates while EtherCAT must add these new features carefully/manually. 
+% - Many companies using it: National Instruments, ...
+
+
+% 3.Robotics and real-time Ethernet protocols
+% Robotic system are not closed systems, they interact with other devices and processes and they need to 
+% interact/ react in a reliable way, responding according to specified deadlines. 
+% 
+% Why to use the LK network stack?
+% 3.1 Link layer: TSN provides real-time at this layer.
+% 3.2 The communication stack need to meet some requirements for real-time.
+% Some networking solutions are ad-hoc bypassing the kernel. RDMA, VFIO, 
+% User  libraries such as: OpenOnload, DPDK .
+% They access the network devices directly: RDMA, specific real-time drivers, etc
+% We don't want that, we want to use the Linux network stack and use the provided QoS mechanisms to have real-time commnucations.
+% The networking stack was not designed with real-time communications in mind and some optimizations are focused on troughput and not latency.
+% While there is ongoing work that can eventually provide a truly real-time networking stack if the system is carefully congigured and tunned for the 
+% application we can get reasonable real-time communications.
+
+% We want to evaluate how deterministic are the Ethernet based protocols using Linux and preempt-rt.  
+
+% From this it is straightforward to see a robot system as a decentral net of calculation blocks and communication links, in this way defining a functional view on the system. 
+
+%Combining PC based hardware and ethernet based real-time capable communication methods utilizing object-oriented middleware could provide a couple of advantages:
+% fast development cycles
+% ease of maintenance
+% flexible reusability of software modules
+% connection handling is done by the middleware
+
+
+%Section \ref{related_work} will introduce an overview of the industrial communications available in the context of robotics and the corresponding related work. Section \ref{TSN} will present an analysis of TSN standards and the Ethernet timing model. Section \ref{results} will discuss the experimental results obtained while evaluating the presented hypotheses. Section \ref{conclusions} presents our conclusions and future work.
+
+
+ 
+ %While it is possible to bypass Linux Network Stack using custom drivers or third party libraries we are interested in using the Linux Network Stack mainly because it is easier to maintaining and to integrate user space applications and communication  middlewares. In addition using you can benefit from all the useful functionalities of the stack: protocols, QoS, filters, etc. 
+
+% In this work we aim to extend the analysis the suitability of Ethernet communications for robotics to the software layers.
+
+
+\section{相关工作}
+\label{related_work}
+
+
+
+Abeni 等人 \cite{Abeni_investigatingthe} 比较了原版 3.4.41 内核与同版本 PREEMPT-RT 内核的网络性能，并研究了不同实时补丁实现下的吞吐量和延迟。他们还说明了 PREEMPT-RT 中 Linux 网络架构的一些关键思想，并通过测量 UDP 往返延迟评估网络时延。结果表明，两种内核的差异会在系统承载负载时显现；当软中断请求（IRQ）由 IRQ 线程处理时，延迟呈现有界特性。不过，该文没有讨论并发流量的影响。\\
+ 
+Khoronzhuk 和 Valris \cite{linaro_net_perf} 面向 TSN 应用分析了网络栈的确定性性能。他们使用实时 4.9 内核和 1 Gbps 以太网接口，得出结论：无论发送路径还是接收路径，网络栈各层都存在数百微秒量级的抖动。\\
+
+%We followed good real-time programming guides [4, 17, 19] and the experimental result will be presented
+为了正确搭建实验基础设施，我们参考了 \cite{hard_soft_alison} 和 \cite{osadl_udp} 的工作；这些研究提供了为实时网络配置 PREEMPT-RT 操作系统的指导。
+ 
+% Investigating the Network Performance of a Real-Time Linux
+% Kernel : http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.702.7571&rep=rep1&type=pdf
+
+% Evaluation of Linux rt-preempt for embedded industrial devices for Automation and Power Technologies - A Case Study
+% http://linuxdevices.io/ldfiles/article081/Sampath.pdf
+
+% Realtime Performance of Networking Stack
+% http://connect.linaro.org/resource/sfo17/sfo17-209/
+
+% Othe protocols...
+
+% Real-time CORBA performance on Linux-RT PREEMPT
+% https://www.osadl.org/fileadmin/events/rtlws-2007/Traut.pdf
+
+% Real-Time Performance Analysis in Linux-Based Robotic Systems
+% https://pdfs.semanticscholar.org/8368/bede281fb89ad1b5908e240cf79150323759.pdf
+% EtherCAT...
+
+% It seems there is ongoing work such as XDP and AF_PACKET that promises to provide lower jitter and bounded latency. Some TSN features such as TAS support are being integrated in the mainline. We are interested in testing these new features in future work.
+
+\section{在 Linux 中配置实时通信}
+\label{background}
+
+
+%\subsection{The Linux Networking Architecture}
+%\label{sub}
+
+% Main components of the The Linux Networking stack.
+
+% Transmission data path
+
+% Reception data path
+% - NAPI
+% - Network IRQ threads.
+% - Multiqueue devices.
+% - Ingress Policing: filter
+
+
+
+
+%In this section we are going to explain some of the key parts of the networking stack and which are the configurations we have used for the experiments. In particular, we will try to find the best possible configuration for deterministic Ethernet communications for a multi-queue network interface with mixed critical traffic. \\ 
+
+%The system must be configured correctly for deterministic communications, just by running an application under Preempt-RT does not provide deterministic behavior to the application. This imply having a good understanding of the real-time application and the kernel internals, this configuration can be sometimes complex for the user. Some of these configurations are for example setting the thread priorities, bind some threads and IRQs to some CPUs if is required, lock the memory, etc. In this work we are focusing on applications that require real-time communications so we need to have a general understanding about the Linux Networking architecture and how it works under Preempt-RT.\\
+
+\subsection{实时抢占补丁（PREEMPT-RT）}
+\label{preempt-rt}
+
+目前有多种方式可将 Linux 用于实时应用。一种常见方式是把最关键的任务交给嵌入式 RTOS，仅由 Linux 处理高层命令。第二种方式是采用 Xenomai \cite{xenomai}、RTAI \cite{rtai} 等双内核方案，使微内核与独立的 Linux 内核并行运行。这类方案的问题在于需要专用工具和程序库。\\
+
+第三种方式是采用单内核。实时 Linux（RTL）协作项目 \cite{rtl} 是该方向最重要的开源方案。该项目以 PREEMPT-RT 补丁为基础，旨在构建可预测、确定性的环境，使 Linux 内核成为可行的实时平台；其最终目标是将 PREEMPT-RT 合入主线内核。这项工作的意义不在于创建一个基于 Linux 的 RTOS，而在于赋予 Linux 内核实时能力。其主要优势是无需特定的实时 API，便可继续使用 Linux 标准工具和程序库。此外，Linux 应用广泛、支持力量强，有利于操作系统持续采用新技术和新功能；受资源限制，这一点对小型项目往往很难做到。\\
+
+%\todo{mention POSIX}
+
+%It is widely used in robotics \cite{abb}, telecom, manufacturing, and medical industries.\\
+
+
+%The standard Linux kernel only meets soft real-time requirements but there are several real-time exten- sions available for Linux right now. One of them is the Realtime Preemtpion Patch (RT-Preempt) devel- oped by Ingo Molnar. Unlike other Linux real-time extensions RT-Preempt doesn’t use a micro-kernel but brings hard real-time capabilities directly into the Linux kernel. The big advantage of this solu- tion is that the user can use his standard linux tools for development, using the POSIX API for his ap- plications and doesn’t need to lern special real-time APIs.
+
+\subsection{Linux 网络架构}
+\label{LNS}
+
+
+虽然可以通过定制驱动或用户空间网络库绕过 Linux 网络栈，但本文关注的是直接使用 Linux 网络栈，主要因为它更易维护，也更容易与用户空间应用或通信中间件集成。此外，Linux 网络栈支持种类广泛的驱动，便于将应用部署到不同设备。\\
+
+%The Linux Network Stack is a complex subsystem, it is not straightforward to understand how to configure the system to improve determinism. The transmission and reception processes work in different ways and the execution context may vary depending on the network load. 
+
+%traffic policing and traffic shaping
+
+\subsubsection{Linux 流量控制}
+\label{tc}
+
+Linux 内核数据包调度器是网络子系统的重要模块，可通过用户空间工具 Linux Traffic Control（TC）\cite{tc} 进行配置。TC 提供控制排队数据包收发方式的机制，具备网络流量整形、调度、监管和丢弃等功能。\\
+
+% It offers a large set of functionality for classifying, scheduling, policing, and dropping network traffic
+
+Linux 数据包调度器的核心元素是排队规则（Qdisc），它用于为收发流量创建队列和服务质量（QoS）规则。接收与发送分别对应入口和出口 Qdisc。出口 Qdisc 为从网络协议层到网络接口环形缓冲区的数据发送提供整形、调度和过滤能力；入口 Qdisc 则为从网络接口环形缓冲区到网络协议层的接收路径提供过滤和丢弃能力，不过后者通常较少使用。\\
+
+  
+%Queuing disciplines are commonly used as attempts to compensate for various networking conditions, like reducing the latency for certain classes of network packets, and are generally used as part of quality of service (QoS) measures
+
+% This tool can be used to prioritize traffic and lower the latency of critical traffic.
+% Which Qdisc are suitable for rt?
+
+出口 Qdisc 分为两种基本类型：无类别 Qdisc 和有类别 Qdisc。无类别 Qdisc 不包含其他 Qdisc，因此只有一级队列，它仅决定数据包是否被分类、延迟或丢弃。有类别 Qdisc 可以包含其他 Qdisc，从而形成多级队列；此时可使用不同过滤器决定从哪个 Qdisc 发送数据包。\\
+
+Qdisc 可用于避免发送路径上的非实时流量拥塞（图 \ref{tx_stack}）。对于无类别 Qdisc，默认规则为 PFIFO\_FAST，它包含三个 FIFO 优先级带。对于有类别 Qdisc，可使用 PRIO qdisc，其中能够包含任意数量、具有不同优先级的类别。还有一些面向多队列网络设备的专用出口 Qdisc，例如 MQPRIO Qdisc \cite{mqprio}；它根据数据包优先级把流量映射到硬件队列，并优先出队高优先级数据包，从而避免发送路径上的争用。除了优先级 Qdisc，通常还会附加整形器来限制低优先级流量的带宽，例如令牌桶过滤器 TBF Qdisc \cite{tbf}。\\
+
+
+\begin{figure}[h!]
+\centering
+ \includegraphics[width=0.5\textwidth]{images/stack5.jpg}
+\caption{\footnotesize Linux 网络栈发送路径}
+\label{tx_stack}
+\end{figure}
+
+% Mention: HTB (Hierarchical Token Bucket)
+
+%If a basic FIFO queue is used for the egress Qdisc low priority traffic can block higher priority traffic increasing the latency in the transmission path. To prevent this it is possible to create an egress Qdisc allows to create queue packets in different queues according to their priority.
+
+
+% by attaching a shaper (for example, tc-tbf(8) to these bands to make sure they cannot dominate the link.
+% Token Bucket Filter
+
+近年来，为了在 Linux 网络栈中支持 TSN，研究人员创建或正在开发新的 Qdisc。IEEE 802.1Q-2014 基于信用的整形器（CBS）Qdisc \cite{cbs} 已从 4.15 内核开始纳入其中。CBS 通过限制流量类别的数据速率来保证服务质量。目前仍在开发的两种 Qdisc 分别是“最早发送时间优先”（ETF）\cite{lwn_etf} 和“时间感知优先级调度器”（TAPRIO）：前者按队列提供基于发送时间的调度，后者提供按端口调度。借助这些 Qdisc，可以在软件中实现确定性调度；若网络硬件支持，还可将相关工作卸载给硬件。\\
+
+%\todo{Explain some Qdisc being developed for TSN: SO\_TXTIME, etf,  taprio and the cbs qdisc already included.}
+
+%This work consists of a set of kernel interfaces that can be used by applications that require (time-based) Scheduled Tx of packets.
+% It is comprised by 3 new components to the kernel:
+
+% - SO_TXTIME: socket option + cmsg programming interfaces.
+
+%  - etf: the "earliest txtime first" qdisc, that provides per-queue
+%	 TxTime-based scheduling. This has been renamed from 'tbs' to
+%	 'etf' to better describe its functionality.
+
+%  - taprio: the "time-aware priority scheduler" qdisc, that provides
+%	    per-port Time-Aware scheduling;
+
+\subsubsection{流量分类}
+\label{cl}
+若要将一个流量流引导至某个 Qdisc 或环形缓冲区，通常需要用优先级标记对其进行分类。设置特定流量流优先级的方法包括：a）在用户空间使用套接字选项 SO\_PRIORITY 和 IP\_TOS；b）使用 iptables；c）使用 net\_prio cgroups。设置流的优先级会把来自套接字（或应用）的流量映射为套接字缓冲区（SKB）优先级，即内核网络层使用的内部优先级。MQPRIO Qdisc 利用 SKB 优先级将流量映射到某个 Qdisc 流量类别，同时每个流量类别还会映射到一个 TX 环形缓冲区。\\
+
+
+% Other possible configurations.
+% Limit max rate per queue.
+% Shaping
+% Filter/dropping
+
+\subsubsection{网络硬 IRQ 线程与软中断}
+\label{irqs}
+
+在接收路径上，数据包处理由内核中断处理机制和“新 API”（NAPI）网络驱动共同驱动。NAPI 旨在提升高网络负载下的性能。当大量流量进入时，系统会产生许多中断；如果已有大量数据包排队，逐个处理中断并不高效。因此，NAPI 在检测到高带宽入站数据包后会采用中断缓解机制：内核切换为基于轮询的处理方式，周期性检查是否存在排队数据包；负载降低后再重新启用中断。总之，Linux 内核默认采用中断驱动模式，只有当入站数据包流量超过特定阈值（即网络接口的“权重”）时才切换到轮询模式。这种方法能根据网络负载状态调整行为，在延迟和吞吐量之间取得良好折中；但 NAPI 也可能引入额外延迟，例如面对突发流量时。\\
+
+%The networking subsystem uses two software interrupts (softirq), one each for transmit and receive processing. The receive softirq is where NAPI processing (the polling of interfaces for new packets) is done. If there are a lot of packets to handle, this processing can take a long time. 
+
+%As seen NAPI moves processing to softirq level. Linux uses the ksoftirqd as the general solution to schedule softirq's to run before next interrupt and by putting them under scheduler control. Also this prevents consecutive softirq's from monopolizing the CPU. 
+
+%The softirq calls your poll function to process incoming packets until you have no more packets or until the NAPI "budget" is exhausted. (In the latter case, the softirq is later re-invoked by the ksoftirqd thread [I think].)
+
+%Essentially, a software interrupt is meant to look like a hardware interrupt, except that it runs at a lower priority.
+
+PREEMPT-RT 与普通内核的中断处理方式存在差异，因而二者在接收路径上的数据包处理方式也不相同。PREEMPT-RT 的改动使系统能够通过配置提高网络栈的确定性。\\
+
+在 PREEMPT-RT 中，大多数中断请求（IRQ）处理程序会被强制放到专门为该中断创建的线程中运行，这些线程称为 IRQ 线程 \cite{lwn_irq_threads}。将 IRQ 作为内核线程处理，可以分别管理其优先级和 CPU 亲和性。在线程中运行的 IRQ 处理程序本身也可被抢占，从而缓解中断造成的延迟。对于多队列网卡，网络接口的每个 TX 和 RX 队列都有对应 IRQ，因此可以单独确定各队列的处理优先级。例如，可将一个队列专用于实时流量，并使其优先级高于其他队列的 IRQ 线程。\\
+
+另一项重要差异是软中断的执行上下文。从 3.6.1-rt1 版本开始，软 IRQ 处理程序在触发该软 IRQ 的线程上下文中执行 \cite{lwn_softirq}。这意味着 NET\_RX 软 IRQ 通常会在网络设备 IRQ 线程上下文中运行，从而可以精细控制网络处理上下文。但如果网络 IRQ 线程被抢占，或者耗尽了其 NAPI 权重对应的时间片，处理工作就会转移到 ksoftirqd/n 中执行，其中 n 为 CPU 的逻辑编号。\\
+
+在 ksoftirqd/n 上下文中处理数据包会给实时性带来问题，因为不同进程都使用该线程执行延迟工作，可能增加时延；同时，ksoftirqd 采用 SCHED\_OTHER 策略运行，其执行很容易被抢占。实际情况下，软 IRQ 通常在网卡 IRQ 线程上下文中执行；而在网络高负载或 CPU、内存、I/O 等承受重压时，也会在 ksoftirqd/n 线程中执行。\\
+
+%For the experiments when the RT kernel is used we will raise the priority of the queue used for real-time traffic.\\
+
+% IRQ thread of the related device and, thus, implicitly adopts its priority. This avoids any additional configuration; in consequence, a network RT task is now configured in the same way as any other non-network RT task that requires deterministic response to a device interrupt, i.e. by simply setting the priority of the IRQ thread and the user-space application.
+
+% Top half and bottom half
+%In Linux the IRQ handling is divided in two parts: top half and bottom half. The top half is implemented by the interrupt handler, also known as an interrupt service routine or ISR. The bottom half is implemented by soft IRQs, tasklets or work queues initiated from the top half, or by the interrupt thread in case of threaded interrupt. For networking we only care about soft IRQs, which is mechanism to defer interrupt handling work so it is execute outside of the context of an interrupt handler. There are two soft IRQ defined for networking: NET\_RX\_SOFTIRQ and NET\_TX\_SOFTIRQ. At the reception packets are processed by the NET\_RX\_SOFTIRQ. One of the main differences between RT and no-RT and networking is the context where the soft IRQ are executed from and when they are executed. 
+
+%In the return from hardware interrupt code path, In the ksoftirqd kernel thread
+%In any code that explicitly checks for and executes pending softirqs, such as the networking subsystem
+
+%In a no-RT kernel the soft IRQ are executed in a set of per-processor kernel threads, the ksoftirqd/n kernel threads, where n is the logical number of the CPU. 
+
+%In PREEMPT-RT most IRQ handlers are forced to run in threads specifically created for that interrupt, these threads are called IRQ threads \cite{lwn_irq_threads}. Handling IRQs as kernel threads allows priority and CPU affinity to be managed individually. IRQ handlers running in threads can themselves be interrupted. 
+
+%When an I/O device is ready to transfer data it signals the CPU with an interrupt, the CPU interrupts the current task and calls an Interrupt Service Routine (ISR) to handle the interrupt.\\ 
+%At the reception of a packet the Network Interface Card (NIC) generates an interrupt Interrupt work is normally divided into 
+
+% softirq, network softirq and ksoftirqd
+%Softirq processing is aided by a set of per-processor kernel threads. These kernel threads help in the processing of softirqs when the system is overwhelmed with softirqs. Each CPU has its own ksoftirqd/n kernel thread (where n is the logical number of the CPU).The ksoftirqd/n kernel threads determines what softirqs are pending and executes their functions. After a few iterations, if the flow of softirqs does not stop, the function wakes up the kernel thread and terminates. The kernel thread has low priority, so user programs have a chance to run; but if the machine is idle, the pending softirqs are executed quickly.\\ 
+% NAPI
+%If the receiving network load is high there is a high number of interrupts which can cause a high consumption of the CPU time. To mitigate this effect the Linux kernel uses the ``New API'' or NAPI network drivers. NAPI is an interrupt mitigation technique which checks if the number of receiving packets is high and it switches from an interrupt driven mode to a polling mode disabling the interrupt for the network packets. This improves the throughput for high packet rates and provides low latency for low packet rates. The NAPI polling is executed in the context of the ksoftirqd thread as the NET\_RX softirq. This means that there are two possible processing context for receiving packets, the ISR when packet rate is low and the ksoftirqd thread when packet rate is high. The NAPI polling stops when the ksoftirqd is preempted, when the packet rate is low or when the NAPI softirq window is exhausted (which is defined as the NAPI weight).\\
+
+%In PREEMPT-RT the soft IRQ handling works differently than in the mainline kernel. The first difference is the use of threaded interrupts. 
+
+%Another difference is the context where the softirq are executed.From version 3.6.1-rt1 the soft IRQ handlers are executed in the context of the thread that raised that Soft IRQ \cite{lwn_softirq}. This allows to execute the NET\_RX soft IRQ in the context of the network device IRQ thread. However, if the IRQ thread is preempted or it exhaust its NAPI weight time slice it is executed in the ksoftirqd.\\ 
+
+% IRQ thread of the related device and, thus, implicitly adopts its priority. This avoids any additional configuration; in consequence, a network RT task is now configured in the same way as any other non-network RT task that requires deterministic response to a device interrupt, i.e. by simply setting the priority of the IRQ thread and the user-space application.
+
+%How the network reception path works in PREEMPT-RT is important to configure the networking system correctly. In the kernel version used for his work ... For further information about how NAPI works under PREEMPT-RT \cite{hard_soft_alison}.
+
+
+%For one queue network device we would raise the IRQ thread and bind it to the CPU where the real-time is also binded. For a multiqueue network device we have IRQ threads for each queue, which means we can prioritize the thread of a specific IRQ and bind it to a CPU.
+
+%The code executed by an interrupt or by an exception handler is not a process it cannot be scheduled. The handler of an interrupt must execute quickly and sometime an interrupt handler must do a large amount of work for this reason the work is split in two parts, one part is done by the interrupt handler an other is deferred and executed in a kernel thread context.\\
+
+
+% What we do:
+%
+% Egress:
+% socket priority: sk_priority (0..7)
+% network level priority: tc_prio 
+% Traffic class
+% vlan priority tag
+%
+% Map tx traffic to NIC queues:
+% Map socket traffic with network level priority (tc_prio?):  SO_PRIORITY or TOS. SO_PRIORITY sets is mapped to a TOS number also. 
+% Map network level priority with traffic class: MULTIQ Qdisc,
+% Map traffic class with the drivers ring buffer: this is fixed by the drivers in our case.
+% Map ring buffers with NIC queues. This is done internally by the driver.
+% Map network level prio with L2 level prio. We do it with vconfig set_egress_map
+%
+% Ingress:
+% Map ingress traffic to ring bufferrx queue. This is done by the driver.
+% Map queue to CPU: we do it pinning the IRQs to CPUs. This can be done also with RSS.
+%
+% Kernel Preemption
+% The key point of the PREEMPT-RT patch is to minimize the amount of kernel code that is non-preemptible
+% HR-timers...
+
+% Internals of the RT Patch
+%https://www.kernel.org/doc/ols/2007/ols2007v2-pages-161-172.pdf
+
+% A realtime preemption overview
+% https://lwn.net/Articles/146861/
+
+
+%\begin{figure}[h!]
+%\centering
+% \includegraphics[width=0.3\textwidth]{images/net_path.png}
+%\caption{\footnotesize Mixed critical traffic transmission path}
+%\label{net_path}
+%\end{figure}
+
+
+%We applied some of the typical real-time tuning to achieve deterministic timing
+
+\subsubsection{套接字内存分配}
+\label{skb_alloc}
+
+当前限制网络栈实现有界延迟的因素之一是套接字内存分配。网络栈中的每个数据包都需要一个保存其元数据的 \emph{sckbuff} 结构；系统必须为每个数据包分配该结构，分配耗时占据数据包处理开销的很大一部分，也是抖动的重要来源。\\
+
+Linux 网络开发者近期推进的项目之一是 XDP（eXpress Data Path）\cite{xdp}，其目标是在 Linux 内核中提供高性能、可编程的网络数据路径。XDP 通过消除套接字元数据分配来加速数据包处理。尽管实时通信并非该项目的主要动机，XDP 仍很适合作为实时通信的快速数据路径 \cite{jesus_tsn}。\\
+
+
+\section{实验设置与结果}
+\label{setup_results}
+
+
+%In our evaluation we analyzed the lowest POWER- LINK cycle times which could be achieved on a Linux POWERLINK MN with the current openPOWER- LINK stack and how much system load it generates. Additionally we measured the quality of the POW- ERLINK timing on the network.
+
+为了评估网络栈的实时性能，我们使用两台嵌入式设备测量往返测试的延迟。\\
+
+%To get the worst case values, all the tests in the paper have been done with heavy system load.
+
+% Robotic use case: 
+
+\subsection{往返测试}
+\label{setup}
+
+网络延迟采用往返时间（RTT）衡量，这也称为乒乓测试。测试在一台设备上运行客户端，在另一台设备上运行服务器。往返延迟是消息从客户端到达服务器、再从服务器返回客户端所用的时间。
+
+客户端和服务器使用修改后的 cyclictest \cite{cyclictest}，它能够保存统计信息并生成延迟直方图，以显示测试的抖动程度和最坏情况延迟。此外，我们还以 1 毫秒为目标循环周期统计错过截止期的次数。\\
+
+定时循环采用 \emph{clock\_nanosleep} 原语，同时使用内存锁定和 FIFO 调度器，并将实时优先级设置为 80。在所有测试中，我们通过套接字选项 SO\_PRIORITY 将测试流量标记为优先流量。系统负载由 \emph{stress} 生成，网络流量则由 \emph{iperf} 生成。\\
+%In the last case, rt-isolation, we use \emph{cgroups} to use the CPU 1 for the real-time programs. We bind also all the IRQs to CPU 0 except the IRQs of the priority queue. \\
+
+\begin{figure}[h!]
+\centering
+ \includegraphics[width=0.4\textwidth]{images/RoundTrip_Latency.jpg}
+\caption{\footnotesize 往返延迟测量示意图。T1 是往返测试客户端发送数据时的时间戳，T2 是客户端再次收到数据时的时间戳；往返延迟定义为 T2 $-$ T1。}
+\label{ping-pong}
+\end{figure}
+
+
+\subsubsection{实验平台}
+
+%For the setup we use two embedded devices with ZYNQ-7020 chipsets,
+
+嵌入式设备的主要特性如下：
+\begin{itemize}
+    \item 处理器：ARMv7（双核）。
+    %\item \todo{OS: OpenEmbedded (poky).}
+    \item 内核版本：4.9.30。
+    \item PREEMPT-RT 补丁（使用时）：rt21。
+    \item 链路容量：100/1000 Mbps，全双工。
+    % Cyclictest maximum latency?
+\end{itemize}
+
+
+%which have a Dual-core ARM Cortex-A9 MPCore processor with a 667 MHz base frequency. We use the following kernel versions 4.9.30 and 4.9.30-rt21, in the following referred as no-RT and RT respectively.
+
+每台设备都使用一个交换式端点作为网络接口，两台设备与一台 PC 以线性拓扑连接。PC 仅用于生成争用流量，本文也称其为背景流量。\\
+
+%\begin{figure}[h!]
+%\centering
+% \includegraphics[width=0.4\textwidth]{images/Scenario1_4.jpg}
+%\caption{\footnotesize Experimental setup networking devices overview.}
+%\label{scenario}
+%\end{figure}
+
+用于测量端到端延迟的流量被标记为高于背景流量的优先级。嵌入式设备的网络接口具有三个队列（tx\_q0、tx\_q1、tx\_q2）。在本实验中，网络驱动利用以太网首部中的优先级编码点（PCP）将帧映射到 TX 队列：优先级 4 映射到 tx\_q0，优先级 2 和 3 映射到 tx\_q1，其余优先级映射到 tx\_q2。我们配置 MQPRIO qdisc，按照与网络设备驱动相同的分类标准映射 SKB 优先级。Qdisc 队列与各硬件队列一一映射，从而避免发送路径网络层的流量争用。\\
+
+% the real-time traffic can be isolated from other traffic.
+
+\begin{lstlisting}
+tc qdisc replace dev eth1 root  mqprio num_tc 3 \
+map 2 2 1 1 0 2 2 2 2 2 2 2 2 2 2 2  
+queues 1@0 1@1 1@2 hw 0
+\end{lstlisting}
+
+该命令把 SKB 优先级 4 映射到队列 0，把优先级 2 和 3 映射到队列 1，并把其余优先级映射到队列 2。检查类别设置可得到以下输出：
+
+\begin{lstlisting}
+root@DUT1:~# tc -g qdisc show dev eth1
+qdisc mqprio 8001: root  tc 3 map 2 2 1 1 0 2 2 2 2 2 2 2 2 2 2 2
+             queues:(0:0) (1:1) (2:2)
+qdisc pfifo_fast 0: parent 8001:3 bands 3 priomap  1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1
+qdisc pfifo_fast 0: parent 8001:2 bands 3 priomap  1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1
+qdisc pfifo_fast 0: parent 8001:1 bands 3 priomap  1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1
+\end{lstlisting}
+
+除了网络层映射，还需要把 SKB 优先级映射到以太网层使用的 PCP。这里采用一一对应配置，根据用户空间设定的 SKB 优先级设置以太网首部 VLAN 字段中的优先级。网卡（NIC）利用 PCP 将流量映射到硬件队列。
+
+\begin{lstlisting}
+root@DUT1:~# ip link set eth1.2 type vlan egress 0:0 1:1 2:2 3:3 4:4 5:5 6:6 7:7
+\end{lstlisting}
+
+%TC also allows to configure Qdisc for ingress traffic to create ingress policing rules. We are not going to use it for the moment.
+
+\subsection{任务与 IRQ 亲和性及 CPU 屏蔽}
+\label{affinity}
+
+%\cite{cpu_part}
+
+% CPUs can be partitioned to separate the resources of tasks and interrupts with different focus. In a real time system, CPU partitioning can be used to separate CPUs dedicated to real time tasks and their corresponding interrupts.
+
+在实时系统中，可将实时任务和中断绑定到特定 CPU，使其资源与非实时任务相隔离。这是防止非实时进程干扰的有效方法。\\
+
+任务和 IRQ 的 CPU 亲和性可以通过多种方式设置。实验比较了两个隔离级别。第一种情况下，我们将实时任务以及实时流量队列对应的 IRQ 绑定到同一个 CPU，并使用 ``pthread\_setaffinity\_np'' 和 ``smp irq affinity'' 设置 IRQ 的亲和性。\\
+
+% cpusets cgroups. a mechanism to assign a set of CPUs and NUMA memory nodes (if NUMA is available) to a set of tasks.
+第二种情况下，我们使用 Linux \emph{cgroups} 的组成部分 \emph{cpusets} \cite{cpuset} 为实时任务分配 CPU。该方法还可以迁移隔离 CPU 上运行的所有其他进程，使该 CPU 只允许运行实时任务\footnote{隔离 CPU 上仍会运行少量内核进程，但系统抖动将显著降低。}。同时，我们把所有普通 IRQ 的亲和性设置到非实时 CPU，仅将网络设备实时队列的 IRQ 绑定到隔离 CPU。\\
+
+%The second method uses isolcpus to isolate a CPU for real-time applications. This method allows to achieve a better isolation but it imply a more complex configuration. Using isolcpus we prevent the scheduler to schedule any task in the isolated CPU. We also set the affinity of all the IRQs to the non real-time CPU and we set only the affinity to the isolated CPU for the IRQs of the real-time queue of the network device.\\
+
+实验平台采用上述方法隔离收发实时流量的应用。
+
+测试采用四种不同配置：\texttt{no-rt}、\texttt{rt-normal}、\texttt{rt-affinities} 和 \texttt{rt-isolation}。\texttt{no-rt} 使用原版内核；\texttt{rt-normal} 使用 PREEMPT-RT 内核，但不将往返测试程序或网络 IRQ 绑定到任何 CPU；\texttt{rt-affinities} 将优先级队列的 IRQ 线程以及客户端、服务器程序绑定到各设备的 CPU 1；\texttt{rt-isolation} 则在隔离 CPU 上运行往返测试应用。所有情况下，RTT 测试客户端和服务器的优先级均设置为 80。\\
+
+为了直观了解各配置的确定性，我们运行了 1 小时 cyclictest，得到以下最坏情况延迟：no-rt 为 13197 $\mu s$，rt-normal/rt-affinities 为 110 $\mu s$，rt-isolation 为 88 $\mu s$。\\
+
+\subsubsection{系统与网络负载}
+
+每种配置都在四种不同负载条件下测试：idle、stress、tx-traffic 和 rx-traffic：
+
+\begin{itemize}
+    \item \texttt{idle}：除客户端和服务器外，不运行其他用户空间程序。
+    \item \texttt{stress}：生成负载，对 CPU、内存和块设备施加压力。\footnote{所用命令：stress -c 2 -i 2 -m 2 --vm-bytes 128M -d 2 --hdd-bytes 15M}
+    \item \texttt{tx-traffic}：在客户端发送路径中生成并发流量，从客户端向 PC 发送 100 Mbps 流量。
+    \item \texttt{rx-traffic}：在服务器接收路径中生成并发流量，从 PC 向服务器发送 100 Mbps 流量。
+\end{itemize}
+
+生成并发流量时，两台设备的 MAC 队列也会发生拥塞。但由于测试流量具有更高优先级，链路层增加的延迟对本测试影响不大。\\
+
+%For all the measurements we run the test during X hrs. While it is possible to observe the effect of the system load and concurrent traffic in short test some latency appear randomly when a series of %events happens at the same time. For this reason all the real-time tests should be long term measurements.\\
+
+
+%\subsection{Measuring the TX and RX path latency}
+%\label{onewaytest}
+
+%The round-trip test give as an intuition about the delays along the network stack path in total. However, we cannot measure the transmission and reception delays separately. To break down the latency in the transmission and reception paths we need to timestamp the packet at when entering or going out of the network stack. As the hardware used for the experimental setup has hardware timestamping capabilities we are going to use these timestamps to measure the delays at the transmission and reception. To have coherent timestamping sources we need to synchronize the system clock (CLOCK\_REALTIME) with the PTP clock of the network device first. For the synchronization we use ptp4l and phc2sys.\\
+
+%We repeat the same measurements than in the round-trip case. Now we can observe in more detail the network stack latency.\\
+
+
+
+\subsection{结果}
+\label{results}
+
+我们比较了持续 3 小时的往返测试结果，测试以 1 毫秒周期发送 500 字节 UDP 数据包。表 \ref{nort-table}、\ref{rt-table}、\ref{affinity-table} 和 \ref{isolated-table} 给出了不同配置在各类条件下的统计结果。对实时基准测试而言，最重要的指标是最坏情况延迟（Max）、丢包数和错过截止期的次数。这里将截止期设为 1 毫秒，使其与发送周期一致。\\
+
+如表 \ref{nort-table} 所示，非实时内核看似具有最佳平均性能，但即使系统空闲，其错过截止期的次数和最大延迟仍然很高。由于内核缺乏抢占能力，系统承受压力时延迟尤其严重。\\
+
+对于 \texttt{rt-normal}（表 \ref{rt-table}），系统承受压力时延迟保持有界；生成并发流量时，则会观察到更高的延迟值和少量截止期违约。\\
+
+\texttt{rt-affinities} 相比上一场景有所改善，在并发流量下尤其明显（表 \ref{affinity-table}）。将往返测试线程和优先级以太网 IRQ 绑定到同一 CPU 后，延迟呈现有界特性。\\
+
+对于 \texttt{rt-isolation}（表 \ref{isolated-table}），其行为与亲和性场景相似。对非隔离 CPU 施加压力仍会影响隔离核心上的任务；不过，在空闲条件下的短时测试中，我们观察到很低的抖动。据分析，造成这类延迟的主要因素之一是每 10 毫秒产生一次的调度器时钟节拍\footnote{该现象通过内核跟踪器 `ftrace' 观察，并在测试期间将延迟测量值与跟踪记录相关联后得到确认。}。客户端运行在定时循环中，因此可以避开该节拍；服务器端则无法避免。由于两台设备未同步，服务器端时钟最终会相对客户端发生漂移，调度器时钟节拍便会干扰服务器执行。图 \ref{plot_iso_ticker} 展示了这种影响。\\
+
+在 200 Mbps RX-traffic 条件下运行测试时，我们观察到尽力而为流量持续在 ksoftirqd/0 上下文中处理。这会在所有配置下产生高延迟尖峰，隔离配置也不例外。为了追踪这些尖峰的来源，需要在延迟发生时对内核进行跟踪并采集快照。\\
+
+
+%                   & Min($\mu$s)   & Avg($\mu$s) & Max($\mu$s)  & \multicolumn{1}{c|}{missed deadlines samples} \\ \hline
+\begin{table*}[ht]
+\centering
+\caption{往返延迟结果：非实时内核}
+\label{nort-table}
+\begin{tabular}{|c|c|c|c|r|c|}
+\hline
+\multicolumn{6}{|c|}{非实时内核，内核版本：4.9.30}                       \\ \hline
+                  & 最小值($\mu$s) & 平均值($\mu$s) & 最大值($\mu$s) & \multicolumn{1}{c|}{错过截止期} & 丢包数 \\ \hline
+空闲              & 193  & 217  & 1446 & 15 / 600000    & 0 / 600000          \\ \hline
+压力负载          & 262  & 560 & 46742 & 20979 / 600000 & 0 / 600000      \\ \hline
+100 Mbps TX 流量 & 195   & 378 & 7160 & 2298 / 600000  & 0 / 600000                      \\ \hline
+100 Mbps RX 流量 & 192   & 217 & 1426 & 22 / 600000    & 0 / 600000                        \\ \hline
+\end{tabular}
+\end{table*}
+
+
+\begin{table*}[ht]
+\centering
+\caption{往返延迟结果：普通实时配置}
+\label{rt-table}
+\begin{tabular}{|c|c|c|c|r|c|}
+\hline
+\multicolumn{6}{|c|}{普通实时配置，内核版本：4.9.30-rt21}                     \\ \hline
+                  & 最小值($\mu$s) & 平均值($\mu$s) & 最大值($\mu$s) & \multicolumn{1}{c|}{错过截止期} & 丢包数 \\ \hline
+空闲              & 251    & 266 & 522 & 0 / 600000 & 0 / 600000                      \\ \hline
+压力负载          & 254 & 341  & 618  & 0 / 600000  & 0 / 600000                        \\ \hline
+100 Mbps TX 流量 & 265 & 320 & 25727  & 20 / 600000   & 0 / 600000                       \\ \hline
+100 Mbps RX 流量 & 263 & 292  & 898   & 9 / 600000    & 0 / 600000                        \\ \hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[ht]
+\centering
+\caption{往返延迟结果：实时内核与 CPU 亲和性}
+\label{affinity-table}
+\begin{tabular}{|c|c|c|c|r|c|}
+\hline
+\multicolumn{6}{|c|}{实时亲和性配置，内核版本：4.9.30-rt21}          \\ \hline
+                  & 最小值($\mu$s) & 平均值($\mu$s) & 最大值($\mu$s) & \multicolumn{1}{c|}{错过截止期} & 丢包数 \\ \hline
+空闲              & 275 & 289  & 644 & 0 / 600000   & 0 / 600000                       \\ \hline
+压力负载          & 277 & 358 & 828  & 0 / 600000   & 0 / 600000                        \\ \hline
+100 Mbps TX 流量 & 277 & 322  & 568 & 0 / 600000  & 0 / 600000                        \\ \hline
+100 Mbps RX 流量 & 274 & 287  & 592  & 0 / 600000 & 0 / 600000                        \\ \hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[ht]
+\centering
+\caption{往返延迟结果：实时内核与 CPU 隔离}
+\label{isolated-table}
+\begin{tabular}{|c|c|c|c|r|c|}
+\hline
+\multicolumn{6}{|c|}{实时 CPU 隔离配置，内核版本：4.9.30-rt21}     \\ \hline
+                  & 最小值($\mu$s) & 平均值($\mu$s) & 最大值($\mu$s) & \multicolumn{1}{c|}{错过截止期} & 丢包数 \\ \hline
+空闲              & 297 & 311 & 592  & 0 / 600000   & 0 / 600000                         \\ \hline
+压力负载          & 298 & 355 & 766 & 0 / 600000    & 0 / 600000                         \\ \hline
+100 Mbps TX 流量 & 301 & 336 & 617 & 0 / 600000   & 0 / 600000                        \\ \hline
+100 Mbps RX 流量 & 296 & 312 & 542 & 0 / 600000   & 0 / 600000                         \\ \hline
+\end{tabular}
+\end{table*}
+
+
+
+\begin{figure*}[h!]
+  \begin{subfigure}[t]{.5\textwidth}
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/idle.png}
+    \caption{ }
+    \label{plot_idle}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{.5\textwidth}
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/stress.png}
+    \caption{}
+    \label{plot_stress}
+  \end{subfigure}
+
+  \medskip
+
+  \begin{subfigure}[t]{.5\textwidth}
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/tx.png}
+    \caption{}
+    \label{plot_tx}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{.5\textwidth}
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/rx.png}
+    \caption{}
+    \label{plot_rx}
+  \end{subfigure}
+  \caption{\footnotesize 实时以太网往返时间直方图：a）系统空闲；b）系统承受压力负载；c）发送路径中的并发低优先级流量；d）接收路径中的并发低优先级流量。}
+\end{figure*}
+
+
+\begin{figure}[h!]
+\centering
+ \includegraphics[width=0.45\textwidth]{images/iso_time_ticker.png}
+\caption{\footnotesize 隔离 CPU 的时间序列图。图的起始位置可观察到调度器时钟节拍抢占实时任务，并增加往返测试延迟。}
+\label{plot_iso_ticker}
+\end{figure}
+
+
+
+%and under different load scenarios.\\
+
+% Explain the setup
+% - Two embedded boards with ZYNQ chipsets.
+% - Version of the kernel
+% - Kernel configuration (most relevant ones).
+% - Connected point to point and a PC in daisy-chain.
+% 
+%
+% Explain the benchmark program and measurements
+% - Round-trip + cyclictest
+% - The network interface prioritize marked packets so the delay is not meaningful for this test.
+% - Stress
+% - Iperf
+%
+% Introduce different configurations:
+% - Normal
+% - Affinities
+% - Isolation
+
+% Mention cyclictest result with and without stress. 
+
+% Present different scenarios:
+% - Idle
+% - System load (Stress)
+% - Tx Concurrent traffic: 100 Mbps, 200Mbps?
+% - Rx Concurrent traffic: 100 Mbps, 200Mbps
+
+% tick timers
+% ptp
+
+% Show results
+% - table: avg, min, max, packet lost
+% - plots 10min (substitute them later for 10hrs plots) 
+
+
+% A common way to benchmark networks is to set up two computers and have a sender transmit a message to a receiver that echoes it back. That way the sender can measure the round-trip time (RTT) and gather statistics of the network. This generally works well, but large operating system stacks and device drivers can potentially
+% The round-trip time is the difference between the receive and transmit timestamps. We also recorded the sequence number of each packet and the IP address of the receiver node in order to detect packet loss and track ordering.
+
+%  measuring performance under heavy load is important to observe worst-case performance.
+%
+\section{结论与未来工作}
+\label{conclusions}
+
+实验结果证明，本文提出的 Linux 实时配置能够显著提高 UDP 通信的确定性。首先，我们确认采用实时内核并以实时优先级运行应用，可以缓解系统承受高负载时造成的通信延迟。
+
+其次，我们证明了存在并发流量时，仅设置实时进程的优先级并不足够。将实时应用及其对应中断隔离到一个 CPU 上，是避免高延迟的有效方法。不过，在更高的并发流量负载下，延迟仍可能无界，需要进一步研究才能克服当前实验配置的这一限制。\\
+%we would like to do more research to find the sources of this and try to avoid it if possible.\\
+
+我们得出结论：在特定条件以及多种系统压力和流量过载场景下，Linux 确实能够满足部分通信实时约束。本文由此给出了面向实时机器人应用的 Linux 通信栈评估。未来工作需要注意，网络栈尚未针对低延迟和有界延迟进行充分优化，仍有明显改进空间。Linux 网络栈内部正在推进的一些工作，例如 XDP 项目 \cite{xdp}，展现了改善实时性能的潜力；后续可测试这些功能并比较其结果。\\
+
+%Alternatives approaches such as kernel bypass and bussy polling are examples of different methods used to achieve very low latency.
+
+% Choosing Linux with PREEMPT-RT seems to be the right choice ¿for robot interoperability?.
+% It is important to know your application and your system in order to run real-time applications.
+% It is possible to use the Linux Network stack to get bounded communication latency. 
+% There is still room for improvement. The stack is probably going to be adapted for real-time in the coming years: TSN, XDP, ...
+
+% use section* for acknowledgement
+%\section*{Acknowledgment}
+
+% Can use something like this to put references on a page
+% by themselves when using endfloat and the captionsoff option.
+%\ifCLASSOPTIONcaptionsoff
+%  \newpage
+%\fi
+
+
+% trigger a \newpage just before the given reference
+% number - used to balance the columns on the last page
+% adjust value as needed - may need to be readjusted if
+% the document is modified later
+%\IEEEtriggeratref{8}
+% The "triggered" command can be changed if desired:
+%\IEEEtriggercmd{\enlargethispage{-5in}}
+
+% references section
+
+% can use a bibliography generated by BibTeX as a .bbl file
+% BibTeX documentation can be easily obtained at:
+% http://www.ctan.org/tex-archive/biblio/bibtex/contrib/doc/
+% The IEEEtran BibTeX style support page is at:
+% http://www.michaelshell.org/tex/ieeetran/bibtex/
+%\bibliographystyle{IEEEtran}
+% argument is your BibTeX string definitions and bibliography database(s)
+%\bibliography{IEEEabrv,../bib/paper}
+%
+% <OR> manually copy in the resultant .bbl file
+% set second argument of \begin to the number of references
+% (used to reserve space for the reference number labels box)
+
+
+\newpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+
+%\appendices
+%\newpage
+
+\onecolumn
+
+%\section*{Appendix}
+%\appendix
+
+
+
+%\begin{thebibliography}{1}
+%\bibitem{IEEEhowto:kopka}
+%H.~Kopka and P.~W. Daly, \emph{A Guide to \LaTeX}, 3rd~ed.\hskip 1em plus
+%  0.5em minus 0.4em\relax Harlow, England: Addison-Wesley, 1999.
+%\end{thebibliography}
+
+% biography section
+% 
+% If you have an EPS/PDF photo (graphicx package needed) extra braces are
+% needed around the contents of the optional argument to biography to prevent
+% the LaTeX parser from getting confused when it sees the complicated
+% \includegraphics command within an optional argument. (You could create
+% your own custom macro containing the \includegraphics command to make things
+% simpler here.)
+%\begin{biography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{mshell}}]{Michael Shell}
+% or if you just want to reserve a space for a photo:
+
+%\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{picture}}]{John Doe}
+%\blindtext
+%\end{IEEEbiography}
+
+% You can push biographies down or up by placing
+% a \vfill before or after them. The appropriate
+% use of \vfill depends on what kind of text is
+% on the last page and whether or not the columns
+% are being equalized.
+
+%\vfill
+
+% Can be used to pull up biographies so that the bottom of the last one
+% is flush with the other column.
+%\enlargethispage{-5in}
+
+
+
+% that's all folks
+\end{document}

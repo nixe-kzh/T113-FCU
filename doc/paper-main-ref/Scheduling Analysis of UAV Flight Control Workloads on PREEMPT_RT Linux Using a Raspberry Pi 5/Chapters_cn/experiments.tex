@@ -1,0 +1,41 @@
+为量化标准 Linux 内核与 \texttt{PREEMPT\_RT} 内核之间的性能差异，我们设计实验来测量具有代表性的高频无人机控制回路的调度延迟与抖动。FCS 的内层姿态稳定回路设为 250\,Hz（周期 4\,ms）；这是敏捷多旋翼平台常见且要求较高的频率，既快到需要实时确定性，又能在操作系统响应充分时由嵌入式硬件实现~\cite{bouabdallah2007design, giernacki2017crazyflie}。所有测试中，该关键任务均绑定到树莓派 5 的隔离 CPU 核心（核心 2），并启用内存锁定以避免交换延迟。
+
+关键在于，表~\ref{tab:experiments} 所列实验矩阵执行了两遍：先在标准 Linux 内核上建立基线，再在带 \texttt{PREEMPT\_RT} 的内核上评估其实时能力，共得到 32 次独立测试。每种内核测试的 16 种配置为：
+\begin{itemize}
+    \item \texttt{SCHED\_OTHER}（nice 级别 0 和 -19），用于建立非实时基线。
+    \item \texttt{SCHED\_FIFO} 和 \texttt{SCHED\_RR}（静态优先级 50 和 99），用于评估 POSIX 实时策略。
+    \item \texttt{SCHED\_DEADLINE}，运行时间分别为 400\,$\mu$s 和 800\,$\mu$s；这两个值根据实测任务执行时间选取，分别表示紧张预算和宽裕预算。周期和截止期限均设为 4\,ms，以匹配 250\,Hz 控制回路。
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{在\textbf{每种}内核上执行的实验配置，共 32 次测试。对于 \texttt{SCHED\_DEADLINE}，截止期限和周期均设为 4.0\,ms，与控制回路周期一致。}
+\label{tab:experiments}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|l|l|c|c|c|}
+\hline
+\textbf{调度器} & \textbf{参数值} & \textbf{周期（ms）} & \textbf{Stress-ng} & \textbf{每种内核测试数} \\
+\hline
+\texttt{SCHED\_OTHER }    & Nice = \{0, -19\}                    & 4.0  & 关闭/开启 & $2 \times 2 = 4$ \\
+\texttt{SCHED\_FIFO }     & 优先级 = \{50, 99\}                  & 4.0  & 关闭/开启 & $2 \times 2 = 4$ \\
+\texttt{SCHED\_RR }       & 优先级 = \{50, 99\}                  & 4.0  & 关闭/开启 & $2 \times 2 = 4$ \\
+\texttt{SCHED\_DEADLINE } & 运行时间 = \{400, 800\}~$\mu$s      & 4.0  & 关闭/开启 & $2 \times 2 = 4$ \\
+\hline
+\multicolumn{4}{|r|}{\textbf{总计}} & \textbf{每种内核 16 次} \\
+\hline
+\end{tabular}
+}
+\end{table}
+
+每种配置都使用 \texttt{stress-ng} 工具分别在有、无后台负载时进行测试。该工具被配置为模拟现代无人机自主功能软件栈的真实系统负载：四个执行矩阵乘法的 CPU 工作线程模拟路径规划等任务；两个虚拟内存压力线程分配可用内存的 75\%，表示计算机视觉工作负载，以类似真实自主软件栈的方式对系统施压而不使测试平台失稳；多个进程间通信（IPC）压力线程则模拟 ROS 等框架中的数据流。为确保基准测试具有最高确定性，将 \texttt{sched\_rt\_runtime\_us} 设为 -1 以禁用内核实时运行时间限流，并通过 \texttt{performance} 调速器将所有 CPU 核心锁定到最高频率（2.4\,GHz）。32 次测试均执行控制回路 (10,000) 次，以便进行详细统计分析。
+
+需要注意的是，所有延迟指标均以微秒（\textmu s）表示。这些值由具有纳秒精度的高分辨率计时器获得；转换为微秒可能产生视觉量化效应，在时间序列图中表现为离散阶梯。
+
+\subsection{调度确定性分析}
+\label{subsec:analysis-methodology}
+
+为研究基准测试中观察到的非确定性来源，尤其是 \texttt{SCHED\_OTHER} 的非确定性，我们设计了两项后续实验，以区分高层系统服务干扰与内核调度器的基础架构行为：
+\begin{enumerate}
+    \item \textbf{系统级隔离分析：}将系统切换到 \texttt{multi-user.target} 运行级别并禁用图形用户界面（GUI）后，重新执行 \texttt{SCHED\_OTHER} 基准测试，从而将调度器性能与一个主要的非确定性高层系统负载源隔离。
+    \item \textbf{任务激活路径分析：}使用 \texttt{perf} 工具进行底层内核跟踪，观察并比较实时策略（\texttt{SCHED\_FIFO}）与标准策略（\texttt{SCHED\_OTHER}）的任务唤醒延迟和内核事件序列。
+\end{enumerate}

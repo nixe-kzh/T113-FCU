@@ -1,0 +1,139 @@
+\documentclass[twocolumn]{article} % <--- 1. Set twocolumn here
+
+\usepackage{PRIMEarxiv}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+
+% --- Adjust Margins for Two-Column Layout ---
+% The default PRIMEarxiv margins are too wide for two columns. 
+% We reduce them here to give more space for text.
+
+
+% --- Packages from your source ---
+\usepackage{amsmath,amssymb}
+\usepackage{algorithmic}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage{comment}
+
+\graphicspath{{media/}}    
+
+\usepackage{geometry}
+\geometry{
+  a4paper,
+  total={180mm,257mm}, % Standard A4 is 210x297mm. This leaves 15mm margins.
+  left=20mm,
+  right=20mm,
+  top=30mm,
+  bottom=30mm,
+  columnsep=7mm
+}
+
+% Header
+\pagestyle{fancy}
+\thispagestyle{empty}
+\rhead{ \textit{ } } 
+
+% Update your Headers here
+\fancyhead[LO]{Real-Time UAV Flight Control Using PREEMPT\_RT}
+
+%% Title
+%\title{Real-Time UAV Flight Control Using PREEMPT\_RT Linux Kernel}
+\title{Scheduling Analysis of UAV Flight Control Workloads on PREEMPT\_RT Linux Using a Raspberry Pi 5}
+
+
+
+\author{
+  Luiz Giacomossi \\
+  Mälardalen University \\
+  Västerås, Sweden \\
+  \texttt{luiz.giacomossi@mdu.se}
+  \and
+  Håkan Forsberg \\
+  Mälardalen University \\
+  Västerås, Sweden \\
+  \texttt{hakan.forsberg@mdu.se}
+  \and
+  Baran Çürüklü \\
+  Mälardalen University \\
+  Västerås, Sweden \\
+  \texttt{baran.curuklu@mdu.se}
+  \and
+  Ivan Tomasic \\
+  Mälardalen University \\
+  Västerås, Sweden \\
+  \texttt{ivan.tomasic@mdu.se}
+  \and
+  Tommaso Cucinotta \\
+  ReTiS Lab, Scuola Superiore Sant'Anna \\
+  Pisa, Italy \\
+  \texttt{tommaso.cucinotta@santannapisa.it}
+}
+
+\begin{document}
+
+% --- 2. Title and Abstract Spanning Block ---
+% This command forces the content inside [ ... ] to span both columns.
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{abstract}
+      Modern UAV architectures increasingly aim to unify high-level autonomy and low-level flight control on a single General-Purpose Operating System (GPOS). However, complex multi-core System-on-Chips (SoCs) introduce significant timing indeterminism due to shared resource contention. This paper performs an architectural analysis of the \texttt{PREEMPT\_RT} Linux kernel on a Raspberry Pi 5, specifically isolating the impact of kernel activation paths—deferred execution (SoftIRQs) versus real-time direct activation—on a 250\,Hz control loop. Results show that under heavy stress, the standard kernel is unsuitable, exhibiting worst-case latencies exceeding 9\,ms. In contrast, \texttt{PREEMPT\_RT} reduced the worst-case latency by nearly 88\% to under 225\,$\mu$s, enforcing a direct wake-up path that mitigates OS noise. These findings demonstrate that while \texttt{PREEMPT\_RT} resolves scheduling variance, the residual jitter on modern SoCs is primarily driven by hardware memory contention.
+    \end{abstract}
+    
+    % Add keywords here to ensure they stay full width
+    \keywords{Real-Time Systems \and UAV Flight Control \and Real-Time Linux \and PREEMPT\_RT \and Embedded Systems \and Raspberry Pi}
+    
+    \vspace{1cm} % Add some space before the two-column text starts
+  \end{@twocolumnfalse}
+]
+% --------------------------------------------
+
+\section{Introduction}
+\input{Chapters/intro}
+
+\section{Background and Related Work}
+\label{sec:Background}
+\input{Chapters/RelatedWork}
+
+\section{Flight Control Architecture}
+\label{sec:Architecture}
+\input{Chapters/architecture}
+
+\section{System Model and Methodology}
+\label{sec:Implementation}
+\input{Chapters/implementation}
+
+\section{Experimental Evaluation}
+\label{sec:Experimental}
+\input{Chapters/experiments}
+
+\section{Results}
+\label{sec:Results}
+\input{Chapters/results}
+
+\section{Discussion and Architectural Analysis}
+\label{sec:Discussion}
+\input{Chapters/new_discussion}
+
+\section{Conclusion}
+\label{sec:Conclusion}
+\input{Chapters/Conclusion.tex}
+
+% Bibliography
+\bibliographystyle{unsrt}  
+\bibliography{references}  
+
+\end{document}

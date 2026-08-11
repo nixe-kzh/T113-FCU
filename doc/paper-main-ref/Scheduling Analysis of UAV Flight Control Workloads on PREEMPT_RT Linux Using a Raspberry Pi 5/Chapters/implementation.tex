@@ -1,0 +1,59 @@
+To empirically evaluate the architectural determinism of the \texttt{PREEMPT\_RT} kernel, we designed a software framework\footnote{The implementation is available at: \url{https://github.com/luizgiacomossi/Real-Time-Flight-Control-With-Linux}} that explicitly isolates scheduler activation latencies from peripheral I/O delays. This section details the platform architecture, the task model, and the stress framework used for evaluation.
+
+%\footnote{The implementation is available at: \url{anonymous.4open.science/r/Real-Time-Flight-Control-With-Linux-A0D6}}
+
+\subsection{Platform Architecture: Raspberry Pi 5}
+\label{subsec:rpi5_considerations}
+We selected the Raspberry Pi 5 (8GB RAM) as the target platform. Unlike previous generations of Single-Board Computers (SBCs) evaluated in literature \cite{adam2021real}, the RPi 5 utilizes the Broadcom BCM2712 SoC featuring a quad-core ARM Cortex-A76 cluster. To preclude thermal throttling during stress testing, active cooling was employed, and the CPU frequency was strictly locked to 2.4\,GHz using the \texttt{performance} governor.
+
+This choice is architecturally significant: the Cortex-A76 employs an out-of-order execution pipeline with a three-level cache hierarchy (64KB L1, 512KB L2 per core, and a shared 2MB L3). This complexity introduces sources of non-determinism—specifically shared L3 cache contention and DRAM bandwidth saturation—that are not present in simpler in-order microcontrollers. The system runs Ubuntu 24.04 LTS with two kernel configurations: the standard mainline kernel (\texttt{6.8.0-raspi}) and the fully preemptive real-time kernel (\texttt{6.8.0-raspi-realtime}).
+
+\subsection{Real-Time Software Architecture}
+The Flight Control System (FCS) is implemented as a set of concurrent, prioritized threads mapped to specific CPU cores. We focus our formal analysis on the critical high-frequency attitude control loop, as it represents the system's worst-case timing constraint. We define this periodic real-time task $\tau_{att}$ as:
+\begin{equation}
+    \tau_{att} = \{ C_{att}, T_{att}, D_{att}, P_{att} \}
+\end{equation}
+Where execution time $C_{att}$ varies based on load, period $T_{att} = 4000\,\mu s$ (250\,Hz), deadline $D_{att} = T_{att}$, and priority $P_{att}$ is a variable determined by the experimental configuration (see Section \ref{sec:Experimental}). To mitigate sources of OS-induced jitter, we apply an isolation strategy:
+\begin{itemize}
+    \item \textbf{CPU Isolation:} We utilize the boot parameter \texttt{isolcpus=2,3} to exclude Cores 2 and 3 from the SMP balancing algorithms.%\footnote{While deprecated in favor of cpusets in mainline Linux, \texttt{isolcpus} remains the standard mechanism for strict static boot-time isolation in embedded real-time systems.}
+    \item \textbf{Task Pinning:} The critical task $\tau_{att}$ is pinned exclusively to Core 2 via `pthread\_setaffinity\_np`.
+    \item \textbf{Inter-Thread Isolation:} Lower-criticality tasks (logging, telemetry, and the position controller $\tau_{pos}$) are pinned to Core 3, ensuring they do not preempt the attitude loop.
+\end{itemize}
+The wake-up mechanism relies on \texttt{clock\_nanosleep()} using \texttt{CLOCK\_MONOTONIC}, which provides high-resolution timing backed by the hardware \texttt{hrtimer}.
+
+
+
+\subsection{Workload Injection Framework}
+\label{subsec:workload}
+To analyze the architectural limits of the scheduler under worst-case conditions, we utilized \texttt{stress-ng}\footnote{The \texttt{stress-ng:}\url{github.com/ColinIanKing/stress-ng}}tool to synthesize a unified interference profile. This profile concurrently executes distinct stressor components (Tab.~\ref{tab:stress_profiles}).
+
+%: 
+
+\begin{table}[ht]
+    \centering
+    \caption{Components of the Stress Profile used for Evaluation.}
+    \label{tab:stress_profiles}
+    \resizebox{\columnwidth}{!}
+    {%
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \textbf{Component} & \textbf{Stressor Mechanism} & \textbf{Targeted Bottleneck} \\
+        \hline
+        \hline
+        \textbf{Compute} & \texttt{cpu-matrix} (4 workers) & ALU pipeline saturation \\
+        \hline
+        \textbf{Memory} & \texttt{vm} (75\% RAM, 2 workers) & \textit{L3 Cache Thrashing} \& DRAM Bandwidth \\
+        \hline
+        \textbf{Kernel} & \texttt{switch, fork} (High rate) & Runqueue lock contention \& \textit{SoftIRQ Latency} \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+The unified profile has three components: Compute, which tests the scheduler's ability to preempt compute-bound threads; Memory, which triggers L3 cache evictions to simulate interference from memory-heavy autonomy workloads (e.g., Computer Vision) on neighboring cores; and Kernel, which floods the system with context switches and interrupts to evaluate the kernel's handling of the "Deferred Activation Path" (SoftIRQs) described in Section \ref{sec:Results}.
+
+
+\subsection{Methodological Constraints}
+\label{subsec:data_acquisition_latency_components}
+A challenge in any real-world FCS is the management of I/O latency (e.g., SPI bus transfers for IMU data). While hardware transfers are deterministic, driver stacks introduce variable delays. However, scheduler determinism is the necessary antecedent condition for real-time control; if the kernel cannot dispatch the control task within the deadline, the speed of the I/O driver is irrelevant.
+Therefore, this study intentionally decouples scheduler latency from I/O. For the experiments, $\tau_{att}$ executes the full control law mathematics but bypasses physical SPI transactions. This ensures that the measured jitter is attributable solely to CPU scheduling and kernel activation paths, enabling a precise architectural comparison of \texttt{PREEMPT\_RT} versus standard Linux.

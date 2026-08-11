@@ -1,0 +1,31 @@
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/other_fixed_nonpreempt.pdf}
+    \vspace{-6mm}
+    \caption{标准内核上 \texttt{SCHED\_OTHER} 的时间序列延迟：标准优先级（nice 0，上）和高优先级（nice -19，下）。与空闲状态（蓝色）相比，系统压力下（红色）的延迟和抖动均有所增加。}
+    \label{fig:sched_other_latency}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/rr_fixed_nonpreempt.pdf}
+    \vspace{-6mm}
+    \caption{标准内核上优先级为 50（上）和 99（下）的 \texttt{SCHED\_RR} 延迟。系统压力下（红色）出现尖峰，表明即使采用最高静态优先级，也难以保证确定性执行。}
+    \label{fig:sched_rr_latency}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/fifo_fixed_nonpreempt.pdf}
+    \vspace{-6mm}
+    \caption{标准内核上优先级为 50（上）和 99（下）的 \texttt{SCHED\_FIFO} 时间序列延迟。与 \texttt{SCHED\_RR} 类似，系统在负载下（红色）出现延迟离群值。}
+    \label{fig:sched_fifo_latency}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/deadline_fixed_nonpreempt.pdf}
+    \vspace{-6mm}
+    \caption{标准内核上 \texttt{SCHED\_DEADLINE} 的时间序列延迟，400\,$\mu$s 运行时间（上）与 800\,$\mu$s（下）的对比。即使采用基于预留的调度器，压力下（红色）仍存在显著延迟尖峰。}
+    \label{fig:sched_deadline_latency}
+\end{figure}

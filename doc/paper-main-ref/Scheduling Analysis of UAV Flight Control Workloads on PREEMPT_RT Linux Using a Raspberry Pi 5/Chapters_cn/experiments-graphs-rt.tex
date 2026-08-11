@@ -1,0 +1,23 @@
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/rr_fixed.pdf}
+    \vspace{-6mm}
+    \caption{\texttt{PREEMPT\_RT} 内核上 \texttt{SCHED\_RR} 的时间序列延迟，优先级分别为 50（上）和 99（下）。与标准内核相比，即使在高强度系统压力（红色）下，延迟仍受到严格约束，离群值很少。}
+    \label{fig:sched_rr_latency_rt}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/fifo_fixed.pdf}
+    \vspace{-6mm}
+    \caption{\texttt{PREEMPT\_RT} 内核上优先级为 50（上）和 99（下）的 \texttt{SCHED\_FIFO} 延迟。压力下（红色）离群值幅度有所减小，体现了实时内核抢占模型有效性的提升。}
+    \label{fig:sched_fifo_latency_rt}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/deadline_fixed.pdf}
+    \vspace{-6mm}
+    \caption{\texttt{PREEMPT\_RT} 内核上 \texttt{SCHED\_DEADLINE} 的时间序列延迟，对比 400\,$\mu$s（上）与 800\,$\mu$s（下）运行时间预算。该策略稳定性最高，在压力下（红色）抖动很小，最坏情况延迟受到严格控制。}
+    \label{fig:sched_deadline_latency_rt}
+\end{figure}

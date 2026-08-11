@@ -1,0 +1,25 @@
+
+%\subsection{High-level overview of the proposed UAV flight control system}
+\label{subsec:flight_control}
+
+The FCS of the quadcopter is implemented using the cascaded architecture, as described in~\cite{optimization_fcs} and depicted in Fig.~\ref{fig:fcs_overview}. The outer loop features a \textit{Position Controller}, which takes the position reference $\mathbf{r}_r$, the current position $\mathbf{r}$, and the current linear velocity $\mathbf{v}$ as inputs. It calculates the total desired force vector $\mathbf{F}$, required to track the position reference.
+
+
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=0.95\columnwidth]{Chapters/images/Diagram_control.drawio-6.pdf}
+    \vspace{-3mm}
+    \caption{Architecture of the UAV Flight Control System. The \textit{Position Controller} generates the desired force vector $\mathbf{F}$ based on position and velocity errors. The \textit{Attitude Controller} computes the desired torque vector $\boldsymbol{\tau}_r$ from attitude and angular velocity errors. The \textit{Control Allocator} maps these commands to individual motor speeds $\omega_i$ for $i \in \{1,2,3,4\}$.}
+
+    \label{fig:fcs_overview}
+\end{figure}
+
+The inner loop consists of the \textit{Attitude Controller}. This controller receives the desired yaw angle $\psi_r$, the current attitude $\boldsymbol{\alpha}$ (i.e., Euler angles), and the current body-frame angular velocity $\boldsymbol{\omega}_b$. It uses this information to compute the desired control torque vector, $\boldsymbol{\tau}_r$. The \textit{Control Allocator} receives the total commanded force $\mathbf{F}$ and the desired torque $\boldsymbol{\tau}_r$. Its role is to decompose these high-level commands into actuator-level inputs by computing the individual rotor speeds $\omega_i$ needed to achieve the desired response within actuator limits.
+
+Finally, these actuator commands are applied to the UAV model. In this work, to isolate the performance of the CPU scheduler from hardware I/O, the vehicle's dynamics are handled by a \textit{UAV Simulation Block}. This block simulates the vehicle's dynamics and outputs the state variables---position $\mathbf{r}$, linear velocity $\mathbf{v}$, attitude $\boldsymbol{\alpha}$, and angular velocity $\boldsymbol{\omega}_b$---which are used as feedback signals to close the control loops. For more details on the dynamic equations and control laws behind this architecture, see~\cite{optimization_fcs, bouabdallah2007design}.
+
+%- \textit{Design of the real-time system with PREEMPT-RT Linux}
+
+%- \textit{Key software components and their interactions}
+
+%- \textit{Justification for using PREEMPT-RT Linux in UAV systems}

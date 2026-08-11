@@ -1,0 +1,64 @@
+\begin{table}[htbp]
+\centering
+\caption{250\,Hz 控制回路任务下标准内核与 \texttt{PREEMPT\_RT} 内核的统一性能对比。所有指标均以微秒（µs）计。可以看到，在系统压力下使用 \texttt{PREEMPT\_RT} 内核时，所有实时策略的最坏情况（最大）延迟均有所降低。}
+\label{tab:scheduling_performance}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|c|l|l|c|r|r|r|r|r|r|}
+\hline
+\textbf{调度器} & \textbf{参数} & \textbf{内核} & \textbf{压力} & \textbf{均值（µs）} & \textbf{中位数（µs）} & \textbf{最大值（µs）} & \textbf{标准差（µs）} & \textbf{P90（µs）} & \textbf{P99（µs）} \\
+\hline
+\hline
+\textbf{OTHER} & Nice 0 & 标准 & 否 & 58.53 & 54.00 & 2724.00 & 73.89 & 57.00 & 72.00 \\
+ & & 标准 & \textbf{是} & \textbf{274.01} & \textbf{103.00} & \textbf{8626.00} & \textbf{563.32} & \textbf{451.00} & \textbf{3070.00} \\
+\cline{2-10}
+ & & PREEMPT\_RT & 否 & 59.64 & 58.00 & 2570.00 & 36.78 & 59.00 & 66.00 \\
+ & & PREEMPT\_RT & \textbf{是} & \textbf{196.84} & \textbf{97.00} & \textbf{9015.00} & \textbf{414.98} & \textbf{290.00} & \textbf{2420.00} \\
+\hline
+\textbf{OTHER} & Nice -19 & 标准 & 否 & 56.59 & 54.00 & 2451.00 & 45.36 & 57.00 & 70.00 \\
+ & & 标准 & \textbf{是} & \textbf{136.54} & \textbf{101.00} & \textbf{9424.00} & \textbf{227.57} & \textbf{188.00} & \textbf{642.00} \\
+\cline{2-10}
+ & & PREEMPT\_RT & 否 & 64.79 & 58.00 & 2779.00 & 88.06 & 60.00 & 90.00 \\
+ & & PREEMPT\_RT & \textbf{是} & \textbf{110.81} & \textbf{85.00} & \textbf{4351.00} & \textbf{186.65} & \textbf{124.00} & \textbf{669.00} \\
+\hline
+\hline
+\textbf{FIFO} & 优先级 50 & 标准 & 否 & 4.07 & 3.00 & 45.00 & 2.90 & 6.00 & 21.00 \\
+ & & 标准 & \textbf{是} & \textbf{58.37} & \textbf{39.00} & \textbf{700.00} & \textbf{48.83} & \textbf{137.00} & \textbf{201.00} \\
+\cline{2-10}
+ & & PREEMPT\_RT & 否 & 5.29 & 4.00 & 135.00 & 4.55 & 7.00 & 21.00 \\
+ & & PREEMPT\_RT & \textbf{是} & \textbf{36.07} & \textbf{28.00} & \textbf{160.00} & \textbf{23.78} & \textbf{68.00} & \textbf{123.00} \\
+\hline
+\textbf{FIFO} & 优先级 99 & 标准 & 否 & 4.25 & 4.00 & 63.00 & 1.97 & 5.00 & 12.00 \\
+ & & 标准 & \textbf{是} & \textbf{49.37} & \textbf{40.00} & \textbf{1848.00} & \textbf{40.67} & \textbf{89.00} & \textbf{156.00} \\
+\cline{2-10}
+ & & PREEMPT\_RT & 否 & 4.19 & 4.00 & 100.00 & 1.90 & 4.00 & 7.00 \\
+ & & PREEMPT\_RT & \textbf{是} & \textbf{31.33} & \textbf{25.00} & \textbf{224.00} & \textbf{21.61} & \textbf{50.00} & \textbf{130.00} \\
+\hline
+\hline
+\textbf{RR} & 优先级 50 & 标准 & 否 & 4.56 & 4.00 & 51.00 & 2.14 & 6.00 & 13.00 \\
+ & & 标准 & \textbf{是} & \textbf{38.01} & \textbf{30.00} & \textbf{787.00} & \textbf{28.30} & \textbf{64.00} & \textbf{125.00} \\
+\cline{2-10}
+ & & PREEMPT\_RT & 否 & 4.35 & 4.00 & 76.00 & 2.53 & 5.00 & 13.00 \\
+ & & PREEMPT\_RT & \textbf{是} & \textbf{44.09} & \textbf{32.00} & \textbf{225.00} & \textbf{31.75} & \textbf{92.00} & \textbf{152.00} \\
+\hline
+\textbf{RR} & 优先级 99 & 标准 & 否 & 4.76 & 4.00 & 86.00 & 3.40 & 6.00 & 16.00 \\
+ & & 标准 & \textbf{是} & \textbf{43.18} & \textbf{36.00} & \textbf{472.00} & \textbf{26.12} & \textbf{76.00} & \textbf{121.00} \\
+\cline{2-10}
+ & & PREEMPT\_RT & 否 & 4.14 & 4.00 & 51.00 & 1.15 & 4.00 & 6.00 \\
+ & & PREEMPT\_RT & \textbf{是} & \textbf{41.08} & \textbf{31.00} & \textbf{182.00} & \textbf{27.01} & \textbf{82.00} & \textbf{122.00} \\
+\hline
+\hline
+\textbf{DEADLINE} & R400, D4000 & 标准 & 否 & 6.53 & 7.00 & 33.00 & 2.23 & 8.00 & 16.00 \\
+ & & 标准 & \textbf{是} & \textbf{43.77} & \textbf{36.00} & \textbf{345.00} & \textbf{27.17} & \textbf{78.00} & \textbf{137.00} \\
+\cline{2-10}
+ & & PREEMPT\_RT & 否 & 4.20 & 4.00 & 96.00 & 1.86 & 5.00 & 7.00 \\
+ & & PREEMPT\_RT & \textbf{是} & \textbf{44.16} & \textbf{33.00} & \textbf{209.00} & \textbf{29.57} & \textbf{90.00} & \textbf{137.00} \\
+\hline
+\textbf{DEADLINE} & R800, D4000 & 标准 & 否 & 6.17 & 6.00 & 58.00 & 1.98 & 7.00 & 14.00 \\
+ & & 标准 & \textbf{是} & \textbf{40.94} & \textbf{35.00} & \textbf{443.00} & \textbf{22.67} & \textbf{70.00} & \textbf{112.00} \\
+\cline{2-10}
+ & & PREEMPT\_RT & 否 & 4.21 & 4.00 & 84.00 & 2.00 & 4.00 & 8.00 \\
+ & & PREEMPT\_RT & \textbf{是} & \textbf{32.30} & \textbf{27.00} & \textbf{197.00} & \textbf{18.75} & \textbf{51.00} & \textbf{116.00} \\
+\hline
+\end{tabular}%
+}
+\end{table}

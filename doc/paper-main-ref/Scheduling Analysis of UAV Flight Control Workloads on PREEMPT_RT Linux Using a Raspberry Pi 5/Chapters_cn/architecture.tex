@@ -1,0 +1,15 @@
+\label{subsec:flight_control}
+
+四旋翼飞行器的 FCS 采用级联架构实现，如文献~\cite{optimization_fcs} 所述，并如图~\ref{fig:fcs_overview} 所示。外环包含一个\textit{位置控制器}，其输入为位置参考值 $\mathbf{r}_r$、当前位置 $\mathbf{r}$ 和当前线速度 $\mathbf{v}$。该控制器计算跟踪位置参考值所需的总期望力矢量 $\mathbf{F}$。
+
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=0.95\columnwidth]{Chapters/images/Diagram_control.drawio-6.pdf}
+    \vspace{-3mm}
+    \caption{无人机飞行控制系统架构。\textit{位置控制器}根据位置和速度误差生成期望力矢量 $\mathbf{F}$；\textit{姿态控制器}根据姿态和角速度误差计算期望转矩矢量 $\boldsymbol{\tau}_r$；\textit{控制分配器}将这些指令映射为各电机转速 $\omega_i$，其中 $i \in \{1,2,3,4\}$。}
+    \label{fig:fcs_overview}
+\end{figure}
+
+内环由\textit{姿态控制器}构成。该控制器接收期望偏航角 $\psi_r$、当前姿态 $\boldsymbol{\alpha}$（即欧拉角）和当前机体系角速度 $\boldsymbol{\omega}_b$，并据此计算期望控制转矩矢量 $\boldsymbol{\tau}_r$。\textit{控制分配器}接收总指令力 $\mathbf{F}$ 和期望转矩 $\boldsymbol{\tau}_r$，其作用是通过计算实现期望响应且不超出执行器限制所需的各旋翼转速 $\omega_i$，将这些高层指令分解为执行器级输入。
+
+最后，这些执行器指令被施加到无人机模型。在本研究中，为将 CPU 调度器性能与硬件 I/O 隔离，飞行器动力学由\textit{无人机仿真模块}处理。该模块模拟飞行器动力学，并输出状态变量——位置 $\mathbf{r}$、线速度 $\mathbf{v}$、姿态 $\boldsymbol{\alpha}$ 和角速度 $\boldsymbol{\omega}_b$——作为闭合控制回路的反馈信号。有关该架构所采用动力学方程和控制律的更多细节，请参见文献~\cite{optimization_fcs, bouabdallah2007design}。

@@ -1,0 +1,38 @@
+%-++++++++ SCHED_OTHER ++++++++
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/other_fixed_nonpreempt.pdf}
+    \vspace{-6mm}
+    \caption{Time-series latency under \texttt{SCHED\_OTHER} on the standard kernel: standard priority (nice 0, top) and high priority (nice -19, bottom). The plots show increased latency and jitter under system stress (red) compared to the idle state (blue).}
+    \label{fig:sched_other_latency}
+\end{figure}
+
+
+%-++++++++ SCHED_RR ++++++++
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/rr_fixed_nonpreempt.pdf}
+    \vspace{-6mm}
+    \caption{Latency for \texttt{SCHED\_RR} on the standard kernel at priorities 50 (top) and 99 (bottom). Note the spikes under system stress (red), indicating difficulty in guaranteeing deterministic execution even at the highest static priority.}
+    \label{fig:sched_rr_latency}
+\end{figure}
+
+
+%-++++++++ SCHED_FIFO ++++++++
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/fifo_fixed_nonpreempt.pdf}
+    \vspace{-6mm}
+    \caption{Time-series latency for \texttt{SCHED\_FIFO} on the standard kernel at priorities 50 (top) and 99 (bottom). Similar to \texttt{SCHED\_RR}, the system exhibits latency outliers when under load (red).}
+    \label{fig:sched_fifo_latency}
+\end{figure}
+
+
+%-++++++++ SCHED_DEADLINE ++++++++
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/deadline_fixed_nonpreempt.pdf}
+    \vspace{-6mm}
+    \caption{Time-series latency for \texttt{SCHED\_DEADLINE} on the standard kernel, 400\,$\mu$s runtime  (top) versus 800\,$\mu$s (bottom). Even with this reservation-based scheduler, there are significant latency spikes under stress (red).}
+    \label{fig:sched_deadline_latency}
+\end{figure}

@@ -1,0 +1,54 @@
+
+
+The data reveals a distinct separation between the kernel's ability to schedule tasks (software) and the platform's ability to serve memory requests (hardware). This section interprets the results through an architectural lens, isolating the sources of determinism and establishing a feasibility baseline relative to traditional microcontroller-based architectures.
+
+%----------------------------------------------------------------
+\subsection{Mechanism of Determinism: Direct vs. Deferred Activation}
+\label{subsec:architectural-source}
+%----------------------------------------------------------------
+The primary source of the $>9$\,ms latency spikes observed in the standard kernel (Tab. \ref{tab:scheduling_performance}) is the Deferred Activation Path. In standard Linux, a timer interrupt does not immediately wake the user-space task but schedules a Software Interrupt (SoftIRQ), often deferred to \texttt{ksoftirqd} to maintain throughput. Under stress, runqueue lock contention delays this SoftIRQ, decoupling the physical interrupt from the task wake-up.
+
+In contrast, \texttt{PREEMPT\_RT} enforces a Direct Activation Path. By converting interrupt handlers into preemptible threads, the patch flattens the activation hierarchy. Our traces (Table VI) show that the critical path becomes $IRQ \rightarrow Task$, bypassing the non-deterministic SoftIRQ layer. This architectural change drives the 87.9\% reduction in worst-case latency for \texttt{SCHED\_FIFO}, ensuring the sub-millisecond response required for 250\,Hz control.
+
+%----------------------------------------------------------------
+\subsection{The Residual Jitter: Memory Hierarchy Contention}
+%----------------------------------------------------------------
+While \texttt{PREEMPT\_RT} bounds OS scheduling latency, a residual worst-case jitter of 200--225\,$\mu$s persists even on isolated CPU cores. This points to the architectural complexity of the Pi 5's BCM2712 SoC, rather than the kernel scheduler.
+
+Unlike MCUs with dedicated SRAM, the quad-core Cortex-A76 shares a unified L3 cache and DRAM controller. We hypothesize that under the synthetic memory stress profile, "noisy neighbor" threads on Cores 0--1 induce L3 cache thrashing and memory bus contention. This mechanism is supported by the $13\times$ execution time dilation of the control payload itself (from $\approx 3.8\,\mu$s to $\approx 51\,\mu$s) observed in the trace analysis. Even with the flight control task pinned to Core 2, it likely suffers memory stall cycles, forced to fetch evicted instructions and data from slower main memory. Consequently, on modern edge-AI SoCs, reducing jitter to MCU-levels ($<50\,\mu$s) requires more than just kernel preemption; it needs hardware-level spatial partitioning (e.g., cache coloring), which remains a complex and open challenge in Linux.
+
+%----------------------------------------------------------------
+\subsection{Feasibility Analysis: RT-Linux vs. MCU Baseline}
+%----------------------------------------------------------------
+To contextualize these results for UAV designers, we compare the measured performance of the Raspberry Pi 5 against the industry-standard microcontroller (MCU) baseline, typified by an STM32F7 running an RTOS (e.g., FreeRTOS/NuttX).
+
+\begin{table}[h]
+\centering
+\caption{Architectural Comparison: RPi 5 (Measured) vs. Typical MCU Flight Controller. RPi 5 values are from our experimental data; STM32 values are reference metrics for Cortex-M7 RTOS implementations from literature \cite{9999639, PX4_Arch}.}
+\label{tab:rtos_comparison}
+\resizebox{0.85\columnwidth}{!}{%
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Metric} & \textbf{RPi 5 (RT-Linux)} & \textbf{STM32F7 (RTOS) \cite{9999639, PX4_Arch}} \\
+\hline
+\hline
+\textbf{Clock Speed} & 2.4 GHz & 216 MHz \\
+\textbf{Worst-Case Jitter} & $\approx 224\,\mu s$ & $\approx 10-20\,\mu s$ \\
+\textbf{Control Period (250Hz)} & 4000\,$\mu s$ & 4000\,$\mu s$ \\
+\textbf{Jitter \% of Period} & \textbf{5.6\%} & \textbf{0.5\%} \\
+\textbf{Compute Headroom} & High (Vision/AI) & Low (Control Only) \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+As seen in Table \ref{tab:rtos_comparison}, the \texttt{PREEMPT\_RT} Linux solution exhibits approximately $10\times$ higher jitter than a bare-metal RTOS \cite{PX4_Arch}. However, in the context of a 250\,Hz control loop ($T=4000\,\mu s$), the $224\,\mu s$ worst-case jitter represents only 5.6\% of the timing budget. For flight control stability, this margin is generally acceptable \cite{control_design_reference}. 
+This confirms that while Linux cannot match the microsecond-level precision of an MCU, the Raspberry Pi 5 with \texttt{PREEMPT\_RT} offers \textit{sufficient} determinism for the control loop while unlocking orders of magnitude more computational power for integrated autonomy.
+
+\subsection{Implications for Flight Stability}
+Flight stability is contingent on the controller's ability to react to disturbances within a bounded phase margin. The standard kernel exhibited worst-case latencies of $9.4$\,ms, exceeding the $4.0$\,ms period of a 250\,Hz attitude loop by a factor of $2.3\times$. In a physical system, this control blackout forces actuators to hold outdated commands for multiple cycles, effectively opening the control loop. During aggressive maneuvers, such delays lead to state divergence and potential loss of control.
+Conversely, the \texttt{PREEMPT\_RT} kernel bounds the worst-case jitter to $225\,\mu$s ($5.6\%$ of the period). This ensures that the control law is computed with fresh state estimates in every cycle, maintaining the phase margin required for safe flight even under heavy CPU saturation.
+
+\subsection{I/O Latency Considerations}
+\label{subsec:io_considerations}
+While this study establishes that \texttt{PREEMPT\_RT} bounds \textit{computational} scheduling latency to levels compatible with 250\,Hz control ($<225\,\mu$s), scheduler determinism is a necessary but insufficient condition for flight stability. End-to-end performance remains dependent on the I/O subsystem. In unified architectures, standard Linux device drivers can introduce unbounded latencies via spinlocks or non-threaded interrupts, potentially negating the scheduler's guaranties. Consequently, achieving the theoretical performance demonstrated in this work likely requires bypassing standard kernel driver stacks in favor of Userspace I/O or DMA-based transfer mechanisms. This isolates the high-frequency control loop from the blocking behavior inherent to standard Linux peripherals.

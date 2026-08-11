@@ -1,0 +1,65 @@
+本节回顾实时无人机控制的基本原理，考察现有软件架构，并说明本研究的背景。
+
+%----------------------------------------------------------------
+\subsection{实时无人机控制系统概述}
+%----------------------------------------------------------------
+飞行控制系统属于硬实时系统。它们执行嵌套控制回路，其中高频内环（200--500\,Hz）用于姿态稳定，较慢的外环（50--100\,Hz）用于导航 \cite{giernacki2017crazyflie, bouabdallah2007design, beard2012small}。这些回路的稳定性取决于操作系统提供的时序保证，可概括为\textit{确定性}原则。在实时系统中，确定性意味着任务执行时间有界，因而能在指定条件下保证截止期限。这依赖两个关键属性：
+
+\begin{itemize}
+    \item \textbf{有界延迟：}调度延迟是任务进入就绪状态到被分派至 CPU 之间的时间。较大或不可预测的延迟会减小控制相位裕度，并可能使系统失稳 \cite{9999639}。对于周期为 4\,ms 的 250\,Hz 回路，超过周期一小部分的延迟（例如 $>500\,\mu$s）就可能使控制回路失稳。
+
+    \item \textbf{低抖动：}抖动是各次执行之间的延迟变化。过度抖动会使控制回路周期不一致、增加控制器整定难度（例如需要降低增益），并造成不可预测的动态特性 \cite{smeds2012effect}。
+\end{itemize}
+
+%----------------------------------------------------------------
+\subsection{嵌入式 FCS 架构}
+%----------------------------------------------------------------
+为满足日益增长的机载智能需求，同时控制尺寸、重量和功耗（SWaP）约束，嵌入式 FCS 架构不断演进：
+
+\begin{itemize}
+    \item \textbf{微控制器 + RTOS：}标准方案将微控制器（如 STM32）与 FreeRTOS 或 NuttX 等实时操作系统（RTOS）结合。它提供出色的确定性（抖动通常 $<10\,\mu$s），但缺乏机载计算机视觉或 SLAM 所需的内存与计算吞吐量 \cite{PX4_Arch}。
+
+    \item \textbf{双处理器配置：}高层伴随计算机（如树莓派、Jetson）处理感知，并通过串行链路（如 MAVLink）与单独的底层 RTOS 微控制器通信 \cite{nvidia_pixhawk}。这种方案虽稳健，却增加了重量、布线复杂度和进程间通信（IPC）延迟。
+
+    \item \textbf{基于 GPOS 的统一系统：}控制与高层自主功能被集成到运行 GPOS 的单个高性能 SoC 上，通常采用带实时扩展的 Linux \cite{martensson2016flying, RT_Helicopter}。该方案降低了硬件复杂度，但在缓存和内存总线争用可能引发不可预测延迟的复杂多核架构上，必须解决如何保证实时确定性的问题。这正是本文的研究重点。
+\end{itemize}
+
+%----------------------------------------------------------------
+\subsection{Linux 调度策略}
+%----------------------------------------------------------------
+Linux 内核调度器实现了多种策略。默认策略 \texttt{SCHED\_OTHER}（基于完全公平调度器 CFS）针对吞吐量和公平时间片进行了优化，但不提供时序保证 \cite{love2010linux}。对于实时应用，Linux 提供了表~\ref{tab:sched_policies} 所总结的其他策略。基础研究 \cite{preempt_survey} 已表明，标准内核会受到优先级反转和不可抢占区段（内核锁）的影响，因此需要 \texttt{PREEMPT\_RT} 补丁来强制实现有界延迟。
+
+\begin{table}[ht]
+    \centering
+    \caption{Linux 内核调度策略及其特征。}
+    \label{tab:sched_policies}
+    \resizebox{\columnwidth}{!}
+    {%
+    \begin{tabular}{|l|l|l|l|}
+        \hline
+        \textbf{策略} & \textbf{类型} & \textbf{优先级机制} & \textbf{主要特征} \\
+        \hline
+        \hline
+        \texttt{SCHED\_OTHER} & 分时 & 动态（\texttt{nice} 值） & 公平共享 CPU 以提高吞吐量 \\
+        \texttt{SCHED\_FIFO} & 实时 & 静态（1--99） & 运行至阻塞或主动让出 \\
+        \texttt{SCHED\_RR} & 实时 & 静态（1--99） & 轮转时间片 \\
+        \texttt{SCHED\_DEADLINE} & 实时 & 动态（EDF） & 通过预留实现时间隔离 \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+%----------------------------------------------------------------
+\subsection{相关工作与差距分析}
+%----------------------------------------------------------------
+基于 Linux 的统一飞行控制研究大体沿三条路线展开：双内核扩展、虚拟化和原生抢占。
+
+\subsubsection{双内核（Xenomai）与原生抢占}
+为克服 Linux 的非确定性，\textbf{Xenomai（Cobalt）}等方案采用双内核架构，在 Linux 旁运行实时微内核。Xenomai 完全绕过 Linux 调度器，因此通常比 \texttt{PREEMPT\_RT} 具有更低延迟 \cite{brown2010fast}，但它需要定制驱动程序（RTDM），并形成复杂的分裂式系统开发环境。
+在无人机环境中，我们优先选择 \texttt{PREEMPT\_RT}，因为它保留了标准 Linux 编程模型。由此可直接使用标准机器人框架（如 ROS 2、MAVROS）和设备驱动程序（如摄像头的 V4L2），无需修改，简化了统一自主系统的开发。
+
+\subsubsection{通过虚拟化实现隔离}
+Yang 和 Shinjo \cite{yang2020obtaining} 提出使用 \textbf{Jailhouse} 在 Linux 与 NuttX 之间划分硬件的复合 RTOS（cRTOS）。尽管该方案保证了隔离，却实质上在软件中复现了双处理器约束，限制了自主层与控制层之间灵活共享资源的能力。
+
+\subsubsection{硬件复杂性方面的研究空白}
+多数 \texttt{PREEMPT\_RT} 基准测试关注较旧、较简单的单板计算机（如 RPi 3、Cortex-A53），并在中等负载下得出最坏情况延迟约 150\,$\mu$s 的基线 \cite{adam2021real}。然而，这些研究没有考虑树莓派 5 Cortex-A76 这类现代\textit{乱序（OoO）}架构。在这些平台上，尽管时钟频率更高，共享资源争用（L3 缓存/DRAM）却成为时序违约的主要来源 \cite{iorga2020slow}。本文在此基础上量化 \texttt{PREEMPT\_RT} 调度器如何减轻这些复杂异构环境中的干扰。

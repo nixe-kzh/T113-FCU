@@ -1,0 +1,67 @@
+This section reviews the fundamentals of real-time UAV control, examines existing software architectures, and contextualizes this work.
+
+%----------------------------------------------------------------
+\subsection{Overview of Real-Time UAV Control Systems}
+%----------------------------------------------------------------
+Flight control systems are hard real-time systems. They execute nested control loops, with high-frequency inner loops (200--500\,Hz) for attitude stabilization and slower outer loops (50--100\,Hz) for navigation \cite{giernacki2017crazyflie, bouabdallah2007design, beard2012small}. The stability of these loops depends on the timing guarantees provided by the operating system, captured by the principle of \textit{determinism}. In real-time systems, determinism means that task execution times are bounded so that deadlines can be guaranteed under specified conditions. This relies on two key properties:
+
+\begin{itemize}
+    \item \textbf{Bounded Latency:} Scheduling latency is the delay between a task becoming ready and its dispatch to the CPU. Large or unpredictable latencies reduce the control phase margin and can destabilize the system \cite{9999639}. For a 250\,Hz loop (4\,ms period), latencies exceeding a fraction of the period (e.g., $>500\,\mu$s) can destabilize the control loop.
+    
+    \item \textbf{Low Jitter:} Jitter is the variation in latency across executions. Excessive jitter makes the control loop period inconsistent, complicates controller tuning (e.g., needs lower gains), and creates unpredictable dynamics \cite{smeds2012effect}.
+\end{itemize}
+
+%----------------------------------------------------------------
+\subsection{Architectures for Embedded FCS}
+%----------------------------------------------------------------
+Embedded FCS architectures have evolved to support the increasing demand for onboard intelligence while managing SWaP (Size, Weight, and Power) constraints:
+
+\begin{itemize}
+    \item \textbf{Microcontroller + RTOS:} The standard combines a microcontroller (e.g., STM32) with a Real-Time Operating System (RTOS) like FreeRTOS or NuttX. This provides excellent determinism (jitter typically $<10\,\mu$s) but lacks the memory and compute throughput required for onboard computer vision or SLAM \cite{PX4_Arch}. 
+    
+    \item \textbf{Dual-Processor Setup:} A high-level companion computer (e.g., Raspberry Pi, Jetson) handles perception and communicates with a separate low-level RTOS microcontroller via a serial link (e.g., MAVLink) \cite{nvidia_pixhawk}. While robust, this adds weight, wiring complexity, and inter-process communication (IPC) latency.
+
+    \item \textbf{Unified GPOS-Based System:} Control and high-level autonomy are integrated onto a single high-performance SoC running a GPOS, typically Linux with real-time extensions \cite{martensson2016flying, RT_Helicopter}. This reduces hardware complexity but introduces the challenge of ensuring real-time determinism on complex multi-core architectures where cache and memory bus contention can cause unpredictable delays. This architecture is the focus of our investigation.    
+\end{itemize}
+
+%----------------------------------------------------------------
+\subsection{Linux Scheduling Policies}
+%----------------------------------------------------------------
+The Linux kernel scheduler implements several policies. The default policy, \texttt{SCHED\_OTHER} (based on the Completely Fair Scheduler, CFS), is optimized for throughput and fair time-slicing but offers no timing guarantees \cite{love2010linux}. For real-time applications, Linux provides alternative policies summarized in Tab.~\ref{tab:sched_policies}. Foundational works \cite{preempt_survey} have established that standard kernels suffer from priority inversion and non-preemptible sections (kernel locks), necessitating the \texttt{PREEMPT\_RT} patch to enforce bounded latencies.
+
+\begin{table}[ht]
+    \centering
+    \caption{Linux Kernel Scheduling Policies and Characteristics.}
+    \label{tab:sched_policies}
+    \resizebox{\columnwidth}{!}
+    {%
+    \begin{tabular}{|l|l|l|l|}
+        \hline
+        \textbf{Policy} & \textbf{Type} & \textbf{Priority Mechanism} & \textbf{Key Feature} \\
+        \hline
+        \hline
+        \texttt{SCHED\_OTHER} & Time-Sharing & Dynamic (`nice` value) & Fair CPU sharing for throughput \\
+        \texttt{SCHED\_FIFO} & Real-Time & Static (1-99) & Runs until block/yield \\
+        \texttt{SCHED\_RR} & Real-Time & Static (1-99) & Round-robin time-slicing \\
+        \texttt{SCHED\_DEADLINE} & Real-Time & Dynamic (EDF) & Temporal isolation via reservation \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+
+
+%----------------------------------------------------------------
+\subsection{Related Work and Gap Analysis}
+%----------------------------------------------------------------
+Research into unified Linux-based flight control generally follows three tracks: dual-kernel extensions, virtualization, and native preemption.
+
+\subsubsection{Dual-Kernel (Xenomai) vs. Native Preemption}
+To overcome Linux's non-determinism, approaches like \textbf{Xenomai (Cobalt)} use a dual-kernel architecture, running a real-time microkernel alongside Linux. While Xenomai typically offers lower latency than \texttt{PREEMPT\_RT} by bypassing the Linux scheduler entirely \cite{brown2010fast}, it requires custom drivers (RTDM) and creates a complex split-system development environment. 
+In the context of UAVs, we prioritize \texttt{PREEMPT\_RT} because it maintains the standard Linux programming model. This allows standard robotics frameworks (e.g., ROS 2, MAVROS) and device drivers (e.g., V4L2 for cameras) to be used without modification, simplifying unified autonomy development.
+
+\subsubsection{Isolation via Virtualization}
+Yang and Shinjo \cite{yang2020obtaining} proposed a compounded RTOS (cRTOS) using \textbf{Jailhouse} to partition hardware between Linux and NuttX. While this ensures isolation, it effectively mimics the dual-processor constraint in software, limiting the flexibility of resource sharing between the autonomy and control layers.
+
+\subsubsection{Hardware Complexity Gap}
+Most \texttt{PREEMPT\_RT} benchmarks focus on older, simpler Single Board Computers (e.g., RPi 3, Cortex-A53), establishing a baseline of approx.~150\,$\mu$s worst-case latency under moderate load \cite{adam2021real}. However, these studies do not account for modern \textit{Out-of-Order (OoO)} architectures like the Raspberry Pi 5's Cortex-A76. On these platforms, despite higher clock speeds, shared resource contention (L3 Cache/DRAM) becomes a primary source of timing violation \cite{iorga2020slow}. Our work builds on this by quantifying how the \texttt{PREEMPT\_RT} scheduler mitigates interference in these complex, heterogeneous environments.

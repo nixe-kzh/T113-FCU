@@ -1,0 +1,123 @@
+\documentclass[twocolumn]{article}
+
+\usepackage{PRIMEarxiv}
+\usepackage[UTF8]{ctex}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+
+\usepackage{amsmath,amssymb}
+\usepackage{algorithmic}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage{comment}
+
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\keywordname}{{\bfseries \emph 关键词}}
+
+\graphicspath{{media/}}
+
+\usepackage{geometry}
+\geometry{
+  a4paper,
+  total={180mm,257mm},
+  left=20mm,
+  right=20mm,
+  top=30mm,
+  bottom=30mm,
+  columnsep=7mm
+}
+
+\pagestyle{fancy}
+\thispagestyle{empty}
+\rhead{ \textit{ } }
+\fancyhead[LO]{使用 PREEMPT\_RT 的实时无人机飞行控制}
+
+\title{基于树莓派 5 的 PREEMPT\_RT Linux 无人机飞行控制工作负载调度分析}
+
+\author{
+  Luiz Giacomossi \\
+  梅拉达伦大学 \\
+  瑞典韦斯特罗斯 \\
+  \texttt{luiz.giacomossi@mdu.se}
+  \and
+  Håkan Forsberg \\
+  梅拉达伦大学 \\
+  瑞典韦斯特罗斯 \\
+  \texttt{hakan.forsberg@mdu.se}
+  \and
+  Baran Çürüklü \\
+  梅拉达伦大学 \\
+  瑞典韦斯特罗斯 \\
+  \texttt{baran.curuklu@mdu.se}
+  \and
+  Ivan Tomasic \\
+  梅拉达伦大学 \\
+  瑞典韦斯特罗斯 \\
+  \texttt{ivan.tomasic@mdu.se}
+  \and
+  Tommaso Cucinotta \\
+  圣安娜高等学校 ReTiS 实验室 \\
+  意大利比萨 \\
+  \texttt{tommaso.cucinotta@santannapisa.it}
+}
+
+\begin{document}
+
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \begin{abstract}
+      现代无人机架构日益趋向于在单一通用操作系统（GPOS）上统一高层自主功能与底层飞行控制。然而，复杂的多核片上系统（SoC）会因共享资源争用而引入显著的时序不确定性。本文在树莓派 5 上对 \texttt{PREEMPT\_RT} Linux 内核进行架构分析，重点隔离内核激活路径——延迟执行（SoftIRQ）与实时直接激活——对 250\,Hz 控制回路的影响。结果表明，在高强度压力下，标准内核并不适用，其最坏情况延迟超过 9\,ms。相比之下，\texttt{PREEMPT\_RT} 将最坏情况延迟降低了近 88\%，使其低于 225\,$\mu$s，并通过强制采用直接唤醒路径减轻操作系统噪声。这些发现表明，尽管 \texttt{PREEMPT\_RT} 解决了调度方差问题，现代 SoC 上残余抖动的主要来源仍是硬件内存争用。
+    \end{abstract}
+
+    \keywords{实时系统 \and 无人机飞行控制 \and 实时 Linux \and PREEMPT\_RT \and 嵌入式系统 \and 树莓派}
+
+    \vspace{1cm}
+  \end{@twocolumnfalse}
+]
+
+\section{引言}
+\input{Chapters_cn/intro}
+
+\section{背景与相关工作}
+\label{sec:Background}
+\input{Chapters_cn/RelatedWork}
+
+\section{飞行控制架构}
+\label{sec:Architecture}
+\input{Chapters_cn/architecture}
+
+\section{系统模型与方法}
+\label{sec:Implementation}
+\input{Chapters_cn/implementation}
+
+\section{实验评估}
+\label{sec:Experimental}
+\input{Chapters_cn/experiments}
+
+\section{结果}
+\label{sec:Results}
+\input{Chapters_cn/results}
+
+\section{讨论与架构分析}
+\label{sec:Discussion}
+\input{Chapters_cn/new_discussion}
+
+\section{结论}
+\label{sec:Conclusion}
+\input{Chapters_cn/Conclusion.tex}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

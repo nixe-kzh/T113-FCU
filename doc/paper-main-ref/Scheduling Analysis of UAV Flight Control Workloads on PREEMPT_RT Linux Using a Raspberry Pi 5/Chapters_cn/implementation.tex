@@ -1,0 +1,52 @@
+为实证评估 \texttt{PREEMPT\_RT} 内核的架构确定性，我们设计了一个软件框架\footnote{实现代码见：\url{https://github.com/luizgiacomossi/Real-Time-Flight-Control-With-Linux}}，明确将调度器激活延迟与外设 I/O 延迟隔离。本节介绍用于评估的平台架构、任务模型和压力测试框架。
+
+\subsection{平台架构：树莓派 5}
+\label{subsec:rpi5_considerations}
+我们选择树莓派 5（8GB RAM）作为目标平台。与文献中评估的前几代单板计算机（SBC）不同 \cite{adam2021real}，RPi 5 采用 Broadcom BCM2712 SoC，其中包含四核 ARM Cortex-A76 集群。为防止压力测试期间发生热降频，系统采用主动散热，并通过 \texttt{performance} 调速器将 CPU 频率严格锁定在 2.4\,GHz。
+
+这一选择具有重要的架构意义：Cortex-A76 采用乱序执行流水线和三级缓存层次结构（64KB L1、每核 512KB L2，以及共享 2MB L3）。这种复杂性引入了简单顺序执行微控制器中不存在的不确定性来源，尤其是共享 L3 缓存争用和 DRAM 带宽饱和。系统运行 Ubuntu 24.04 LTS，并使用两种内核配置：标准主线内核（\texttt{6.8.0-raspi}）和完全可抢占实时内核（\texttt{6.8.0-raspi-realtime}）。
+
+\subsection{实时软件架构}
+飞行控制系统（FCS）实现为一组映射到指定 CPU 核心的并发优先级线程。形式化分析聚焦关键的高频姿态控制回路，因为它代表系统最严格的时序约束。我们将该周期性实时任务 $\tau_{att}$ 定义为：
+\begin{equation}
+    \tau_{att} = \{ C_{att}, T_{att}, D_{att}, P_{att} \}
+\end{equation}
+其中，执行时间 $C_{att}$ 随负载变化，周期 $T_{att}=4000\,\mu s$（250\,Hz），截止期限 $D_{att}=T_{att}$，优先级 $P_{att}$ 是由实验配置决定的变量（见第 \ref{sec:Experimental} 节）。为减轻操作系统引发的抖动，我们采用以下隔离策略：
+\begin{itemize}
+    \item \textbf{CPU 隔离：}使用启动参数 \texttt{isolcpus=2,3}，将核心 2 和核心 3 排除在 SMP 负载均衡算法之外。
+    \item \textbf{任务绑核：}通过 \texttt{pthread\_setaffinity\_np} 将关键任务 $\tau_{att}$ 专门绑定到核心 2。
+    \item \textbf{线程间隔离：}将较低关键度的任务（日志、遥测和位置控制器 $\tau_{pos}$）绑定到核心 3，确保它们不会抢占姿态控制回路。
+\end{itemize}
+唤醒机制使用基于 \texttt{CLOCK\_MONOTONIC} 的 \texttt{clock\_nanosleep()}；该时钟由硬件 \texttt{hrtimer} 支持，可提供高分辨率定时。
+
+\subsection{工作负载注入框架}
+\label{subsec:workload}
+为分析最坏情况下调度器的架构极限，我们使用 \texttt{stress-ng}\footnote{\texttt{stress-ng}：\url{github.com/ColinIanKing/stress-ng}} 工具合成统一干扰配置。该配置并发执行不同的压力组件（表~\ref{tab:stress_profiles}）。
+
+\begin{table}[ht]
+    \centering
+    \caption{评估所用压力配置的组成。}
+    \label{tab:stress_profiles}
+    \resizebox{\columnwidth}{!}
+    {%
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \textbf{组件} & \textbf{压力机制} & \textbf{目标瓶颈} \\
+        \hline
+        \hline
+        \textbf{计算} & \texttt{cpu-matrix}（4 个工作线程） & ALU 流水线饱和 \\
+        \hline
+        \textbf{内存} & \texttt{vm}（75\% RAM，2 个工作线程） & \textit{L3 缓存抖动}与 DRAM 带宽 \\
+        \hline
+        \textbf{内核} & \texttt{switch, fork}（高频率） & 运行队列锁争用与\textit{SoftIRQ 延迟} \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+统一配置包含三个部分：计算压力用于测试调度器抢占计算密集型线程的能力；内存压力触发 L3 缓存逐出，以模拟相邻核心上内存密集型自主功能工作负载（如计算机视觉）造成的干扰；内核压力则用上下文切换和中断淹没系统，以评估内核对第 \ref{sec:Results} 节所述“延迟激活路径”（SoftIRQ）的处理。
+
+\subsection{方法约束}
+\label{subsec:data_acquisition_latency_components}
+任何真实 FCS 都面临 I/O 延迟管理问题（例如 IMU 数据的 SPI 总线传输）。硬件传输本身虽具确定性，驱动程序栈却会引入可变延迟。然而，调度器确定性是实时控制的必要前提：若内核无法在截止期限内分派控制任务，I/O 驱动程序再快也无济于事。
+因此，本研究有意将调度器延迟与 I/O 解耦。在实验中，$\tau_{att}$ 执行完整的控制律数学运算，但绕过实际 SPI 事务。这样可确保测得的抖动仅归因于 CPU 调度和内核激活路径，从而精确比较 \texttt{PREEMPT\_RT} 与标准 Linux 的架构差异。

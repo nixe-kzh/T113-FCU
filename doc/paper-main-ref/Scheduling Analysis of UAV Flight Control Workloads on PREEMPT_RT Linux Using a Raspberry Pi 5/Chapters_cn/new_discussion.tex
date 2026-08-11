@@ -1,0 +1,48 @@
+数据清晰区分了内核调度任务的能力（软件）与平台响应内存请求的能力（硬件）。本节从架构视角解释结果，隔离确定性的来源，并以传统微控制器架构为参照建立可行性基线。
+
+\subsection{确定性机制：直接激活与延迟激活}
+\label{subsec:architectural-source}
+
+标准内核中观测到的 $>9$\,ms 延迟尖峰（表~\ref{tab:scheduling_performance}）主要源于延迟激活路径。在标准 Linux 中，定时器中断不会立即唤醒用户空间任务，而是调度软件中断（SoftIRQ）；为维持吞吐量，该软件中断通常延迟到 \texttt{ksoftirqd} 中执行。在压力下，运行队列锁争用会推迟该 SoftIRQ，使物理中断与任务唤醒脱钩。
+
+相比之下，\texttt{PREEMPT\_RT} 强制采用直接激活路径。该补丁将中断处理程序转换为可抢占线程，从而扁平化激活层次。跟踪结果（表~\ref{tab:trace_sequence}）显示，关键路径变为 $IRQ \rightarrow Task$，绕过非确定性的 SoftIRQ 层。这项架构变化使 \texttt{SCHED\_FIFO} 的最坏情况延迟降低 87.9\%，确保满足 250\,Hz 控制所需的亚毫秒响应。
+
+\subsection{残余抖动：内存层次结构争用}
+
+尽管 \texttt{PREEMPT\_RT} 对操作系统调度延迟施加了界限，即使在隔离 CPU 核心上，仍存在 200--225\,$\mu$s 的残余最坏情况抖动。这指向树莓派 5 BCM2712 SoC 的架构复杂性，而非内核调度器。
+
+与采用专用 SRAM 的 MCU 不同，四核 Cortex-A76 共享统一的 L3 缓存和 DRAM 控制器。我们推测，在合成内存压力配置下，核心 0--1 上的“吵闹邻居”线程会造成 L3 缓存抖动和内存总线争用。跟踪分析中控制负载自身的执行时间膨胀 $13\times$（从 $\approx3.8\,\mu$s 增至 $\approx51\,\mu$s）支持这一机制。即使飞行控制任务绑定到核心 2，它也很可能遭遇内存停顿周期，被迫从较慢的主存获取被逐出的指令和数据。因此，在现代边缘 AI SoC 上，要把抖动降低到 MCU 水平（$<50\,\mu$s），仅靠内核抢占并不够，还需要缓存着色等硬件级空间分区；这在 Linux 中仍是复杂且尚未解决的挑战。
+
+\subsection{可行性分析：实时 Linux 与 MCU 基线}
+
+为便于无人机设计人员理解这些结果，我们将树莓派 5 的实测性能与业界标准微控制器（MCU）基线进行比较；该基线以运行 RTOS（如 FreeRTOS/NuttX）的 STM32F7 为代表。
+
+\begin{table}[h]
+\centering
+\caption{架构对比：RPi 5（实测）与典型 MCU 飞控。RPi 5 数值来自本文实验数据；STM32 数值为文献中 Cortex-M7 RTOS 实现的参考指标 \cite{9999639, PX4_Arch}。}
+\label{tab:rtos_comparison}
+\resizebox{0.85\columnwidth}{!}{%
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{指标} & \textbf{RPi 5（实时 Linux）} & \textbf{STM32F7（RTOS）\cite{9999639, PX4_Arch}} \\
+\hline
+\hline
+\textbf{时钟频率} & 2.4 GHz & 216 MHz \\
+\textbf{最坏情况抖动} & $\approx224\,\mu s$ & $\approx10-20\,\mu s$ \\
+\textbf{控制周期（250Hz）} & 4000\,$\mu s$ & 4000\,$\mu s$ \\
+\textbf{抖动占周期比例} & \textbf{5.6\%} & \textbf{0.5\%} \\
+\textbf{计算余量} & 高（视觉/AI） & 低（仅控制） \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+如表~\ref{tab:rtos_comparison} 所示，\texttt{PREEMPT\_RT} Linux 方案的抖动约为裸机 RTOS 的 $10\times$ \cite{PX4_Arch}。然而，对于周期 $T=4000\,\mu s$ 的 250\,Hz 控制回路，$224\,\mu s$ 的最坏情况抖动只占时序预算的 5.6\%。这一裕度通常可满足飞行控制稳定性的要求 \cite{control_design_reference}。这证实了 Linux 虽无法达到 MCU 的微秒级精度，但带 \texttt{PREEMPT\_RT} 的树莓派 5 能够为控制回路提供\textit{足够的}确定性，同时为集成自主功能释放高出数个数量级的计算能力。
+
+\subsection{对飞行稳定性的影响}
+飞行稳定性取决于控制器在有界相位裕度内响应扰动的能力。标准内核的最坏情况延迟为 $9.4$\,ms，是 250\,Hz 姿态回路 $4.0$\,ms 周期的 $2.3\times$。在物理系统中，这种控制中断会迫使执行器在多个周期内保持过时指令，实际上等同于断开控制回路；在激烈机动过程中，此类延迟会导致状态发散，并可能造成失控。
+相反，\texttt{PREEMPT\_RT} 内核将最坏情况抖动约束在 $225\,\mu$s（周期的 $5.6\%$）。这可确保每个周期都使用最新状态估计来计算控制律，即使 CPU 高度饱和，也能维持安全飞行所需的相位裕度。
+
+\subsection{I/O 延迟考量}
+\label{subsec:io_considerations}
+本研究表明，\texttt{PREEMPT\_RT} 能将\textit{计算}调度延迟约束到与 250\,Hz 控制兼容的水平（$<225\,\mu$s），但调度器确定性只是飞行稳定性的必要而非充分条件。端到端性能仍取决于 I/O 子系统。在统一架构中，标准 Linux 设备驱动程序可能通过自旋锁或非线程化中断引入无界延迟，从而抵消调度器的保证。因此，要实现本文展示的理论性能，很可能需要绕过标准内核驱动栈，改用用户空间 I/O 或基于 DMA 的传输机制。这样可将高频控制回路与标准 Linux 外设固有的阻塞行为隔离。

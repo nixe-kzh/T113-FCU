@@ -1,0 +1,54 @@
+
+% Paragraph 1: State the focused goal and setup.
+To quantify the performance difference between the standard Linux kernel and its \texttt{PREEMPT\_RT} counterpart, we designed an experiment to measure the scheduling latency and jitter of a representative high-frequency UAV control loop. The inner attitude stabilization loop of our FCS was set to 250\,Hz (4\,ms period), a common and demanding frequency for agile multi-rotor platforms that is fast enough to require real-time determinism but slow enough to be achievable on embedded hardware if the operating system is sufficiently responsive~\cite{bouabdallah2007design, giernacki2017crazyflie}. For all tests, this critical task was pinned to an isolated CPU core (core 2) on the Raspberry Pi 5, with memory locking enabled to prevent swapping delays.
+
+% The text describes the experimental matrix.
+Crucially, the experimental matrix detailed in Tab.~\ref{tab:experiments} was executed twice: once on a standard Linux kernel to establish a baseline, and once on a kernel with \texttt{PREEMPT\_RT} to evaluate its real-time capabilities. This yields a total of 32 unique test runs. The 16 configurations tested on each kernel were:
+\begin{itemize}
+    \item \texttt{SCHED\_OTHER} (at nice levels 0 and -19) to establish a non-real-time baseline.
+    \item \texttt{SCHED\_FIFO} and \texttt{SCHED\_RR} (at static priorities 50 and 99) to assess POSIX real-time policies.
+    \item \texttt{SCHED\_DEADLINE} with runtimes of 400\,$\mu$s and 800\,$\mu$s, chosen to represent a tight and a generous budget based on measured task execution time. The period and deadline were set to 4\,ms to match the 250\,Hz control loop.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Experimental configurations executed on \textbf{each} kernel, for a total of 32 tests. For \texttt{SCHED\_DEADLINE}, the deadline and period set to 4.0\,ms, matching the control loop's period.}
+\label{tab:experiments}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|l|l|c|c|c|}
+\hline
+\textbf{Scheduler} & \textbf{Parameter Values} & \textbf{Period (ms)} & \textbf{Stress-ng} & \textbf{Tests per Kernel} \\
+\hline
+\texttt{SCHED\_OTHER }    & Nice = \{0, -19\}                    & 4.0  & Off / On & $2 \times 2 = 4$ \\
+\texttt{SCHED\_FIFO }     & Priority = \{50, 99\}                & 4.0  & Off / On & $2 \times 2 = 4$ \\
+\texttt{SCHED\_RR }       & Priority = \{50, 99\}                & 4.0  & Off / On & $2 \times 2 = 4$ \\
+\texttt{SCHED\_DEADLINE } & Runtime = \{400, 800\}~$\mu$s        & 4.0  & Off / On & $2 \times 2 = 4$ \\
+\hline
+\multicolumn{4}{|r|}{\textbf{Total}} & \textbf{16 per kernel} \\
+\hline
+\end{tabular}
+}
+\end{table}
+
+% Final paragraph: Stress conditions and crucial system config details.
+Each configuration was tested with and without background load using the \texttt{stress-ng} tool. The tool was configured to simulate a realistic system load representative of a modern UAV autonomy stack. To this end, we launched a set of stressors, including four CPU workers executing matrix multiplications to simulate tasks like path planning, two virtual memory stressors allocating 75\% of available memory to represent computer vision workloads stressing the system like real autonomy stacks would, without destabilizing the testbed, and multiple inter-process communication (IPC) stressors to mimic the data flow in frameworks like ROS. To ensure maximal determinism for the benchmark, the kernel's real-time runtime throttling was disabled by setting \texttt{sched\_rt\_runtime\_us} to -1, and all CPU cores were locked to their maximum frequency (2.4\,GHz) via the \texttt{performance} governor. Each of the 32 tests executed \(10,000\) iterations of the control loop, allowing for a detailed statistical analysis. 
+
+It is important to note that, all latency metrics are presented in microseconds (\textmu s). These values were derived from high-resolution timers with nanosecond precision. The conversion to microseconds can introduce a visual quantization effect, observable as discrete steps in the time-series plots.
+
+%75\% was chosen to simulate a high but survivable memory load that stresses the system like real UAV autonomy stacks would, without destabilizing the testbed.
+
+%================================================================
+% BEGIN ADDED SUBSECTION (FROM FORMER 7.3)
+%================================================================
+\subsection{Analysis of Scheduling Determinism}
+\label{subsec:analysis-methodology}
+
+To investigate the origins of the non-determinism observed in the benchmark, particularly for \texttt{SCHED\_OTHER}, we designed two follow-up experiments. The objective was to distinguish between interference from high-level system services and fundamental architectural behaviors of the kernel scheduler. The experiments were:
+\begin{enumerate}
+    \item \textbf{System-Level Isolation Analysis:} The benchmarks for the \texttt{SCHED\_OTHER} policy were re-executed after disabling the graphical user interface (GUI) by switching the system to the \texttt{multi-user.target} runlevel. This isolates the scheduler's performance from a primary source of non-deterministic, high-level system load.
+    
+    \item \textbf{Task Activation Path Analysis:} A low-level kernel trace analysis was performed using the \texttt{perf} tool. This analysis was designed to observe and compare the task wakeup latency and the sequence of kernel events for a real-time policy (\texttt{SCHED\_FIFO}) versus a standard policy (\texttt{SCHED\_OTHER}).
+\end{enumerate}
+%================================================================
+% END ADDED SUBSECTION
+%================================================================

@@ -1,0 +1,71 @@
+表~\ref{tab:scheduling_performance} 给出了 32 次实验的统计结果。为保证完整性，表中包含了 \texttt{PREEMPT\_RT} 与 \texttt{SCHED\_OTHER} 的组合，但由于该策略从根本上缺乏实时保证，后续图表和讨论不再涉及它。其余实时结果通过延迟分布（图~\ref{fig:rt_schedulers_boxplot}）和详细时间序列轨迹（图~\ref{fig:sched_other_latency}--\ref{fig:sched_deadline_latency_rt}）展示。
+
+\input{Chapters_cn/table_results_kernels}
+
+\subsection{延迟的统计分布}
+
+图~\ref{fig:rt_schedulers_boxplot} 直观比较了两种内核在高强度系统压力下的调度延迟。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/COMPARISON_STATS_FINAL.pdf}
+    \vspace{-5mm}
+    \caption{高强度系统压力下标准内核与 \texttt{PREEMPT\_RT} 内核调度延迟的箱线图对比。红色虚线表示控制回路的截止期限。（a）标准内核采用对数 y 轴以显示超过截止期限的离群值；即使实时策略也表现出显著抖动。（b）\texttt{PREEMPT\_RT} 内核上所有实时调度器的性能；最坏情况延迟仍比截止期限低一个数量级。}
+    \label{fig:rt_schedulers_boxplot}
+\end{figure}
+
+在标准内核上，图~\ref{fig:rt_schedulers_boxplot}(a) 中默认 \texttt{SCHED\_OTHER} 调度器的最坏情况延迟很高。表~\ref{tab:scheduling_performance} 显示该延迟超过 9400\,$\mu$s，远超 4000\,$\mu$s 的截止期限。标准内核上的实时调度器也出现明显延迟尖峰：优先级 99 的 \texttt{SCHED\_FIFO} 最大观测延迟为 1848\,$\mu$s；优先级 99 的 \texttt{SCHED\_RR} 为 472\,$\mu$s；\texttt{SCHED\_DEADLINE} R800 为 443\,$\mu$s。
+
+在图~\ref{fig:rt_schedulers_boxplot}(b) 的 \texttt{PREEMPT\_RT} 内核上，所有实时策略的最大延迟均显著降低。表~\ref{tab:scheduling_performance} 对改进进行了量化：\texttt{SCHED\_FIFO} p99 的最大延迟降至 224\,$\mu$s，\texttt{SCHED\_RR} p99 降至 182\,$\mu$s，\texttt{SCHED\_DEADLINE} R800 降至 197\,$\mu$s。
+
+\subsection{逐迭代延迟行为}
+
+为详细展示系统响应能力，图~\ref{fig:sched_other_latency} 至图~\ref{fig:sched_deadline_latency_rt} 描绘了不同配置下 10,000 次控制回路迭代的延迟。标准内核轨迹频繁出现执行时间尖峰，表明其可变性较大、可预测性较低。相比之下，\texttt{PREEMPT\_RT} 内核轨迹明显更加稳定，保持一致的基线，仅偶尔出现幅度较小的离群值。标准内核结果见图~\ref{fig:sched_other_latency}--\ref{fig:sched_deadline_latency}，对应的 \texttt{PREEMPT\_RT} 结果见图~\ref{fig:sched_rr_latency_rt}--\ref{fig:sched_deadline_latency_rt}。
+
+\input{Chapters_cn/experiments-graphs-nonpreempt}
+\input{Chapters_cn/experiments-graphs-rt}
+
+\subsection{\texttt{SCHED\_OTHER} 非确定性分析}
+\label{subsec:root-cause-results}
+
+为研究 \texttt{SCHED\_OTHER} 的额外延迟，我们进行了第~\ref{subsec:analysis-methodology} 节所述后续实验。第一项测试隔离系统级服务的影响。如表~\ref{tab:gui-impact} 所示，禁用 GUI 后，压力下 \texttt{SCHED\_OTHER} 的最坏情况延迟最多降低 61.4\%。尽管如此，高优先级任务（nice -19）的最大延迟仍达到 3635\,$\mu$s。这说明高层服务虽是重要干扰源，却不能解释全部非确定性。
+
+\begin{table}[htpb]
+\centering
+\caption{禁用图形用户界面（GUI）对系统压力下 \texttt{SCHED\_OTHER} 最坏情况延迟的影响。}
+\label{tab:gui-impact}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}l|cc|c@{}}
+\toprule
+\textbf{调度器（配置）} & \textbf{最大延迟（GUI 开启）} & \textbf{最大延迟（GUI 关闭）} & \textbf{改善（\%）} \\ \midrule
+\texttt{SCHED\_OTHER} (Nice -19) & 9424\,$\mu$s & \textbf{3635\,$\mu$s} & \textbf{-61.4\%} \\
+\texttt{SCHED\_OTHER} (Nice 0)   & 8626\,$\mu$s & \textbf{5993\,$\mu$s} & \textbf{-30.5\%} \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+为确定剩余延迟的原因，我们使用 \texttt{perf} 跟踪控制任务的精确激活序列。表~\ref{tab:trace_sequence} 对比了单次控制回路激活期间捕获的带时间戳事件序列。
+
+\begin{table}[htpb]
+\centering
+\caption{内核激活序列（跟踪数据）。时间戳表示相对于物理中断到达时刻的 $\Delta t$。标准内核中的“延迟路径”在任务开始执行之前就引入了显著延迟（$>100\,\mu$s）。}
+\label{tab:trace_sequence}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ll|ll@{}}
+\toprule
+\multicolumn{2}{c|}{\textbf{PREEMPT\_RT（直接路径）}} & \multicolumn{2}{c}{\textbf{标准内核（延迟路径）}} \\ \midrule
+\textbf{$\Delta t$（$\mu$s）} & \textbf{事件} & \textbf{$\Delta t$（$\mu$s）} & \textbf{事件} \\ \midrule
+0 & \texttt{irq\_handler\_entry} & 0 & \texttt{irq\_handler\_entry} \\
+2 & \texttt{sched\_wakeup}（目标：\textbf{fcs}） & 5 & \texttt{irq\_softirq\_raise}（HRTIMER） \\
+4 & \texttt{sched\_switch}（$\to$ \textbf{fcs}） & 17 & \texttt{sched\_wakeup}（目标：\textbf{ktimers}） \\
+\textbf{7} & \textbf{任务开始执行} & 54 & \texttt{sched\_switch}（$\to$ \textbf{ktimers}） \\
+- & - & 92 & \texttt{timer\_expire}（ktimers） \\
+- & - & 93 & \texttt{sched\_wakeup}（目标：\textbf{fcs}） \\
+- & - & \textbf{117} & \textbf{任务开始执行} \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+跟踪结果显示，两种唤醒机制存在明显差异。\texttt{PREEMPT\_RT} 内核允许硬件定时器中断直接唤醒用户任务，唤醒延迟仅为 7\,$\mu$s。相比之下，标准内核采用\textit{延迟路径}：中断将定时器到期处理卸载给中间的 \texttt{ktimers} 线程（softirq）。在所示轨迹中，这种间接路径引入超过 100\,$\mu$s 的延迟，并在飞行控制任务获得调度之前额外执行三次上下文切换。
+
+跟踪还揭示了次生效应：控制算法本身的计算执行时间（不含调度延迟）从实时内核中的 $\approx3.8\,\mu$s 增加到标准内核中的 $\approx51\,\mu$s。代码负载完全相同，因此这种 $13\times$ 的减速表明存在缓存污染。内核后台线程（\texttt{ktimers}、\texttt{kworker}）的中间执行将指令和数据逐出 L1/L2 缓存，迫使控制任务最终运行时从较慢的主存重新取数。这说明标准内核不仅存在调度延迟，还会诱发内存层次结构争用。

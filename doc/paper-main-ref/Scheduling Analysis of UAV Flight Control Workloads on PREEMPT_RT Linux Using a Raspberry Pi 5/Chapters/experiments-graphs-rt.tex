@@ -1,0 +1,26 @@
+%-++++++++ SCHED_RR (PREEMPT_RT) ++++++++
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/rr_fixed.pdf}
+    \vspace{-6mm}
+    \caption{Time-series latency for \texttt{SCHED\_RR} on the \texttt{PREEMPT\_RT} kernel, priority 50 (top) and 99 (bottom). In contrast to the standard kernel, the latency remains tightly bounded with minimal outliers, even when subjected to heavy system stress (red).}
+    \label{fig:sched_rr_latency_rt}
+\end{figure}
+
+%-++++++++ SCHED_FIFO (PREEMPT_RT) ++++++++
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/fifo_fixed.pdf}
+    \vspace{-6mm}
+    \caption{Latency for \texttt{SCHED\_FIFO} on the \texttt{PREEMPT\_RT} kernel for priorities 50 (top) and 99 (bottom). It shows a reduction in the magnitude of outliers under stress (red), demonstrating the improved effectiveness of the real-time kernel's preemption model.}
+    \label{fig:sched_fifo_latency_rt}
+\end{figure}
+
+%-++++++++ SCHED_DEADLINE (PREEMPT_RT) ++++++++
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\columnwidth]{Chapters/images/fixed_scale/deadline_fixed.pdf}
+    \vspace{-6mm}
+    \caption{Time-series latency for \texttt{SCHED\_DEADLINE} on the \texttt{PREEMPT\_RT} kernel, comparing a 400\,$\mu$s runtime budget (top) with an 800\,$\mu$s budget (bottom). This policy exhibits the highest stability, with minimal jitter and tightly controlled worst-case latencies under stress (red).}
+    \label{fig:sched_deadline_latency_rt}
+\end{figure}
