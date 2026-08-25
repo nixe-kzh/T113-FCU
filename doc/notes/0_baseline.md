@@ -119,3 +119,6 @@ T113-FCU/T113-buildroot/board/gldz/t113/rootfs/etc/init.d/S30usb
 ## 2.7 新增用户空间工具
 
 SSH、SFTP、htop、Vim、hosypad等
+
+
+# 3.px4-autopilot

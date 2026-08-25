@@ -21,7 +21,7 @@ CPU：          Allwinner T113-S3，双核 Cortex-A7
 5. 重新构建并烧写 `zImage` 和 `rootfs.ubi`；
 6. 使用 `cyclictest` 验证实时延迟。
 
-## 1. PREEMPT_RT 是什么
+## 1. PREEMPT_RT
 
 普通 Linux 内核已经支持进程抢占，但内核内部仍有一些不可抢占区间，中断处理也可能长时间阻塞高优先级任务。
 
@@ -38,30 +38,17 @@ PREEMPT_RT 的目标不是提高平均运行速度，而是降低最坏情况下
 
 
 
-## 2. 必须匹配的补丁
+## 2. 版本匹配
 
-PREEMPT_RT 补丁必须和 Linux 内核版本匹配。
-不能只看主版本号，也要注意补丁版本号。
+PREEMPT_RT 补丁必须和 Linux 内核版本匹配
+不能只看主版本号，也要注意补丁版本号
 
-当前工程使用：
+当前工程使用：Linux 6.8.0
 
-```text
-Linux 6.8.0
-```
+对应的 RT 补丁应选择：patch-6.8-rt8.patch.xz
 
-对应的 RT 补丁应选择：
+不要直接使用：patch-6.8.2-rt11.patch.xz
 
-```text
-patch-6.8-rt8.patch.xz
-```
-
-不要直接使用：
-
-```text
-patch-6.8.2-rt11.patch.xz
-```
-
-因为 `6.8.2-rt11` 是针对 Linux 6.8.2 制作的。如果以后把 T113 内核升级到 6.8.2，才应改用 `6.8.2-rt11`。
 
 Linux 6.8 RT 补丁的官方目录：
 
@@ -516,7 +503,7 @@ stat -c 'zImage size: %s bytes' output/images/zImage
 zImage 文件大小 < 7864320 字节
 ```
 
-## 10. 烧写 RT 内核
+## 10. 烧写 RT 内核镜像
 
 当前 SPI NAND 布局：
 
